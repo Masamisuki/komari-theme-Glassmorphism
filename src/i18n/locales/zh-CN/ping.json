@@ -5,6 +5,7 @@
   "save": "保存配置",
   "saved": "配置已保存",
   "networks": "显示三网延迟",
+  "threeNetworks": "三网",
   "sparklines": "三网新版样式",
   "configured": "已配置 {count} 台服务器",
   "taskLimit": "每台最多 3 个任务",

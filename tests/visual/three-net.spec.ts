@@ -199,3 +199,36 @@ for (const mobile of [false, true]) {
     }
   })
 }
+
+test('non-sparkline three-net uses compact latency/loss panels and quick controls stay compact', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 844 })
+  await installKomariFixture(page, {
+    hideEarth: true,
+    pingTaskOrdering: true,
+    threeNetPing: true,
+    threeNetSparkline: false,
+    threeNetTaskIds: '20,10,30',
+  })
+  await page.goto('/')
+
+  const first = page.locator('[data-three-net-ping]').first()
+  await expect(first.getByText('延迟', { exact: true })).toBeVisible()
+  await expect(first.getByText('丢包', { exact: true })).toBeVisible()
+  await expect(first.getByText('三网', { exact: true })).toHaveCount(2)
+  for (const carrier of ['联通', '电信', '移动'])
+    await expect(first.getByText(carrier, { exact: true })).toHaveCount(2)
+  const taskRows = first.locator('[data-three-net-task]')
+  await expect(taskRows).toHaveCount(3)
+  await expect(taskRows.nth(0)).toHaveAttribute('data-three-net-task', '10')
+  await expect(taskRows.nth(1)).toHaveAttribute('data-three-net-task', '20')
+  await expect(taskRows.nth(2)).toHaveAttribute('data-three-net-task', '30')
+
+  const quickControls = page.locator('.home-quick-controls')
+  await expect(quickControls).toBeVisible()
+  const widths = await quickControls.evaluate(element => ({
+    bar: element.getBoundingClientRect().width,
+    buttons: [...element.querySelectorAll('button')].reduce((sum, button) => sum + button.getBoundingClientRect().width, 0),
+  }))
+  expect(widths.bar).toBeLessThan(widths.buttons + 64)
+  expect(widths.bar).toBeLessThan(900)
+})

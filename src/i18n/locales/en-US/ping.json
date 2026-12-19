@@ -5,6 +5,7 @@
   "save": "Save settings",
   "saved": "Settings saved",
   "networks": "Show latency by network",
+  "threeNetworks": "3 networks",
   "sparklines": "Use sparklines",
   "configured": "Configured servers ({count})",
   "taskLimit": "Up to 3 tasks per server",

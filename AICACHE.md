@@ -12,6 +12,10 @@
 
 ## 当前任务
 
+- 状态：in-progress，2026-12-19 个人 fork（Masamisuki/komari-theme-Glassmorphism）卡片样式移植与筛选栏修复，版本 3.5.0 -> 3.5.1。
+- 范围：M4 UI/UX only。节点卡片保留 CPU / 内存 / 硬盘 / 流量彩色图标；三网非曲线模式改为左延迟 / 右丢包双栏紧凑面板，每栏联通 / 电信 / 移动一行（彩色圆点 + 数值 + 细方柱），数据仍走既有 useThreeNetPing 一小时窗口统计与任务绑定，曲线模式不变；首页快捷控制栏不再 flex-1 拉伸整行，改为紧凑靠左排列。
+- 验证：本地 lint、i18n:check、build（zip 顶层 manifest / preview / dist）与完整 Playwright 视觉回归 79/79 通过（含新增三网双栏与快捷栏紧凑断言），截图快照在容差内无需更新；推送后 Actions / Release 待核对。
+
 - 状态：in-progress，2026-10-29 评估与处理最新 Issue #63 / #64；M4 链接与统计展示，M3 地理查询异步失效，M6 回归与发布验证。
 - 计划：#63 后台使用原生链接；地理查询按配置顺序回退、缓存隔离与过期请求失效、城市分组避免非英文名称冲突；#64 三网显示最近一小时窗口平均值并明确口径。验证后发布并回复。
 - 初始状态：HEAD / origin/main = d68e4e1；保留原有 AICACHE 修改、5 张 docs 图片删除及 output/tmp。gh auth status 被自动审批策略拒绝，不判断凭据失效；公开 REST 及 git fetch 可用。

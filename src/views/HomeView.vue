@@ -505,10 +505,9 @@ const nodeCardGridClass = computed(() => {
         <Tabs v-model="appStore.nodeSelectedGroup" class="w-full flex-col gap-4">
           <div class="flex flex-col gap-2 xl:flex-row xl:items-center">
             <div
-              class="home-controls-scroll min-w-0 overflow-x-auto overscroll-x-contain rounded-sm pointer-events-auto touch-pan-x"
-              :class="!appStore.hideGeneralCard && showQuickControls && activeHomeTool === 'nodes' && 'xl:min-w-[calc(50%-0.25rem)]'"
+              class="home-controls-scroll min-w-0 overflow-x-auto overscroll-x-contain rounded-sm pointer-events-auto touch-pan-x xl:flex-1"
             >
-              <div class="flex min-w-full w-max gap-2">
+              <div class="flex w-max gap-2">
                 <TabsList class="w-max h-8 bg-background/50 backdrop-blur-xl rounded-md pointer-events-auto">
                   <TabsTrigger
                     v-for="g in groups" :key="g.name" :value="g.name"
@@ -521,7 +520,7 @@ const nodeCardGridClass = computed(() => {
 
                 <div
                   v-if="showQuickControls && activeHomeTool === 'nodes'"
-                  class="flex h-8 flex-1 w-max items-center justify-between gap-1 rounded-md bg-background/50 px-1 backdrop-blur-xl pointer-events-auto"
+                  class="home-quick-controls flex h-8 w-max flex-none items-center justify-start gap-1 rounded-md bg-background/50 px-1 backdrop-blur-xl pointer-events-auto"
                 >
                   <button
                     v-for="control in quickControls" :key="control.key"
