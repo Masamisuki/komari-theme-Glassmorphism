@@ -896,7 +896,7 @@ watch(shouldRender, (visible) => {
   <div ref="containerRef" class="realistic-earth-shell relative z-0 aspect-square w-full max-w-md mx-auto translate-y-1 md:translate-y-0 overflow-visible pointer-events-none">
     <div
       ref="globeHostRef"
-      class="earth-globe-host absolute inset-0 z-10 w-full h-full select-none touch-auto pointer-events-auto cursor-grab active:cursor-grabbing"
+      class="earth-globe-host absolute inset-0 z-10 md:-translate-y-7 w-full h-full select-none touch-auto pointer-events-auto cursor-grab active:cursor-grabbing"
     />
 
     <EarthMeteorOverlay
@@ -935,7 +935,7 @@ watch(shouldRender, (visible) => {
 .realistic-earth-shell::after {
   position: absolute;
   z-index: 17;
-  top: 50%;
+  top: calc(50% - 1.75rem);
   left: 50%;
   width: var(--earth-halo-diameter, 108%);
   height: var(--earth-halo-diameter, 108%);
