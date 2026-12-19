@@ -12,9 +12,9 @@
 
 ## 当前任务
 
-- 状态：in-progress，2026-12-19 个人 fork 完整移植 GlassOps 节点详情页，版本 3.5.4 -> 3.5.5。
+- 状态：done，2026-12-19 个人 fork 完整移植 GlassOps 节点详情页，版本 3.5.4 -> 3.5.5，已发布。
 - 范围：用户看过 v3.5.4 与 GlassOps 对比图后要求全部换掉。InstanceDetail / PingChart / LoadChart 整文件替换为 GlassOps 版本，新增其依赖 HoverInfo.vue 与 utils/metricAggregation.ts；详情页不再有指标卡排、厂商标识、CPU 跑分条，默认打开延迟页，Tabs 为延迟/负载两页。PingMonitorDialog 共用 PingChart，一并变为 GlassOps 样式。NOTICE 已更新归属。
-- 验证：待 lint / build / 视觉测试（detail 快照预计更新）与推送后 Actions / Release 核对。
+- 验证：lint / build 通过；视觉回归 78 通过 + 1 个 accessible 截图稳定性超时（老毛病），detail 快照更新，相关测试按 GlassOps 行为调整（默认延迟页、Ping 预设、HoverInfo 统计、图表计数）；推送 commit 07eeadc + 快照 011898b，GitHub Code Quality / Visual Regression / Release 全成功，Release v3.5.5 资产已下载核对。
 
 - 状态：done，2026-12-19 个人 fork 移植 GlassOps 节点详情页样式，版本 3.5.3 -> 3.5.4，已发布。
 - 范围：用户选方案 1（样式照搬、功能保留）。InstanceDetail 模板改为 GlassOps 布局：头部卡（返回/大国旗/节点名+在线徽章/系统·架构/IP 与标签徽章/厂商标识/收藏与节点切换 pill）、全宽分段 Tabs（保留概览/负载/延迟三页与设置开关）、指标卡与硬件/系统/存储/网络信息卡改为 rounded-xl border-white/9 bg-card/42、信息项去掉底色小格改为图标标签+值；LoadChart 图表卡与 PingChart 任务卡/图表容器同步该卡片样式；新增 detail-section-trigger 激活态样式。脚本逻辑不变：指标卡配置、价格屏蔽、厂商/GPU/CPU 跑分、流量进度与峰值、键盘切换、i18n 均保留。
