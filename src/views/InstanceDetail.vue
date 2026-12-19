@@ -501,7 +501,7 @@ const metricCards = computed<MetricCard[]>(() => appStore.detailMetricCardOrder.
 </script>
 
 <template>
-  <div class="instance-detail space-y-4">
+  <div class="instance-detail space-y-4 pb-6">
     <div v-if="!data" class="p-4">
       <CardX>
         <Empty :description="t('detail.missing')">
@@ -515,62 +515,50 @@ const metricCards = computed<MetricCard[]>(() => appStore.detailMetricCardOrder.
     </div>
 
     <template v-else>
-      <!-- 顶部导航 -->
-      <div class="px-4 grid grid-cols-[auto_minmax(0,1fr)_auto] gap-2 items-center sm:flex sm:flex-wrap sm:gap-4">
-        <Button variant="ghost" size="icon-sm" class="shrink-0 bg-background/50 hover:bg-background" :aria-label="t('detail.home')" @click="router.push('/')">
+      <!-- 顶部导航（GlassOps 详情页头部样式） -->
+      <header class="mx-4 flex min-w-0 flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-card/45 p-3 shadow-[0_20px_55px_-38px_rgba(0,0,0,0.95)] backdrop-blur-xl sm:p-4">
+        <Button variant="ghost" size="icon-sm" class="shrink-0 bg-background/35 hover:bg-background/65" :aria-label="t('detail.home')" @click="router.push('/')">
           <Icon icon="tabler:arrow-left" :width="16" :height="16" />
         </Button>
-        <div class="min-w-0 text-lg font-bold flex gap-2 items-center">
-          <img :src="`/images/flags/${getRegionCode(data.region)}.svg`" :alt="getRegionAltText(data.region)" class="size-6">
-          <span class="truncate">{{ data.name }}</span>
+        <img
+          v-if="data.region"
+          :src="`/images/flags/${getRegionCode(data.region)}.svg`"
+          :alt="getRegionAltText(data.region)"
+          class="h-8 w-11 shrink-0 rounded object-cover shadow-sm"
+        >
+        <div class="min-w-0 flex-1">
+          <div class="flex min-w-0 flex-wrap items-center gap-2">
+            <h1 class="min-w-0 truncate text-lg font-bold tracking-tight sm:text-xl">
+              {{ data.name }}
+            </h1>
+            <Badge :variant="data.online ? 'default' : 'destructive'" class="shrink-0 !rounded-md text-[11px]">
+              {{ data.online ? t('common.online') : t('common.offline') }}
+            </Badge>
+          </div>
+          <div class="mt-1 flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground sm:text-xs">
+            <img :src="getOSImage(data.os)" :alt="getOSName(data.os)" class="size-3.5 shrink-0">
+            <span class="truncate">{{ getOSName(data.os) }}</span>
+            <span aria-hidden="true">·</span>
+            <span class="shrink-0">{{ data.arch || '-' }}</span>
+          </div>
         </div>
-        <Badge :variant="data.online ? 'default' : 'destructive'" class="text-xs !rounded">
-          {{ data.online ? t('common.online') : t('common.offline') }}
-        </Badge>
-        <!-- 节点自定义标签 -->
-        <div v-if="appStore.nodeTagsVisible && customTags.length" class="col-span-3 flex flex-wrap gap-1 sm:order-none">
+        <div v-if="ipSupport.length || (appStore.nodeTagsVisible && customTags.length)" class="flex max-w-full flex-wrap justify-end gap-1">
           <Badge
-            v-for="(tag, i) in customTags" :key="i" variant="outline"
-            class="!text-[11px] rounded text-muted-foreground border-muted-foreground/15 px-1.5 py-0"
+            v-for="proto in ipSupport"
+            :key="proto"
+            variant="outline"
+            class="rounded-md border-emerald-500/20 bg-emerald-500/8 px-1.5 py-0 text-[10px] text-emerald-600 dark:text-emerald-300"
+          >
+            {{ proto }}
+          </Badge>
+          <Badge
+            v-for="(tag, i) in appStore.nodeTagsVisible ? customTags : []"
+            :key="i"
+            variant="outline"
+            class="rounded-md border-white/10 px-1.5 py-0 text-[10px] text-muted-foreground"
           >
             {{ tag }}
           </Badge>
-        </div>
-        <div class="col-span-3 flex h-8 shrink-0 items-center justify-end gap-1 rounded-md bg-background/50 p-0.5 backdrop-blur-xs sm:ml-auto">
-          <Button
-            variant="ghost" size="icon-sm"
-            class="size-7 rounded-sm shadow-none"
-            :class="isFavoriteNode && 'text-amber-500'"
-            :aria-label="isFavoriteNode ? t('detail.unfavorite') : t('detail.favorite')"
-            :title="isFavoriteNode ? t('common.unfavorite') : t('common.favorite')"
-            @click="toggleCurrentFavorite"
-          >
-            <Icon :icon="isFavoriteNode ? 'tabler:star-filled' : 'tabler:star'" :width="14" :height="14" />
-          </Button>
-          <Button
-            variant="ghost" size="icon-sm" class="size-7 rounded-sm shadow-none"
-            :disabled="detailNodes.length < 2"
-            :aria-label="t('detail.previous')" :title="t('detail.previous')"
-            @click="navigateDetailNode(-1)"
-          >
-            <Icon icon="tabler:chevron-left" :width="14" :height="14" />
-          </Button>
-          <Select
-            :model-value="data.uuid"
-            :options="detailNodeOptions"
-            :aria-label="t('detail.switchNode')"
-            class="h-7 max-w-34 rounded-sm border-0 bg-transparent px-1 text-xs shadow-none sm:max-w-48"
-            content-class="max-w-72"
-            @update:model-value="selectDetailNode"
-          />
-          <Button
-            variant="ghost" size="icon-sm" class="size-7 rounded-sm shadow-none"
-            :disabled="detailNodes.length < 2"
-            :aria-label="t('detail.next')" :title="t('detail.next')"
-            @click="navigateDetailNode(1)"
-          >
-            <Icon icon="tabler:chevron-right" :width="14" :height="14" />
-          </Button>
         </div>
         <!-- 厂商标识 -->
         <DataTooltip
@@ -581,37 +569,80 @@ const metricCards = computed<MetricCard[]>(() => appStore.detailMetricCardOrder.
           class="max-w-full"
           content-class="w-72 whitespace-pre-wrap break-words px-2 py-1.5 text-left leading-relaxed"
         >
-          <div class="flex max-w-full items-center gap-1.5 rounded-full bg-background/50 px-3 py-1 text-xs text-muted-foreground">
+          <div class="flex max-w-full items-center gap-1.5 rounded-full bg-background/35 px-3 py-1 text-xs text-muted-foreground">
             <Icon :icon="vpsProvider.primary.icon" :width="14" :height="14" class="shrink-0" />
             <span class="whitespace-normal break-words leading-snug">{{ vpsProvider.displayName }}</span>
           </div>
         </DataTooltip>
-      </div>
+        <div class="ml-auto flex max-w-full items-center gap-0.5 rounded-lg bg-background/35 p-1">
+          <Button
+            variant="ghost" size="icon-sm"
+            class="size-7 shrink-0 rounded-md shadow-none"
+            :class="isFavoriteNode && 'text-amber-500'"
+            :aria-label="isFavoriteNode ? t('detail.unfavorite') : t('detail.favorite')"
+            :title="isFavoriteNode ? t('common.unfavorite') : t('common.favorite')"
+            @click="toggleCurrentFavorite"
+          >
+            <Icon :icon="isFavoriteNode ? 'tabler:star-filled' : 'tabler:star'" :width="14" :height="14" />
+          </Button>
+          <Button
+            variant="ghost" size="icon-sm" class="size-7 shrink-0 rounded-md shadow-none"
+            :disabled="detailNodes.length < 2"
+            :aria-label="t('detail.previous')" :title="t('detail.previous')"
+            @click="navigateDetailNode(-1)"
+          >
+            <Icon icon="tabler:chevron-left" :width="14" :height="14" />
+          </Button>
+          <Select
+            :model-value="data.uuid"
+            :options="detailNodeOptions"
+            :aria-label="t('detail.switchNode')"
+            class="h-7 max-w-34 rounded-md border-0 bg-transparent px-1 text-xs shadow-none sm:max-w-48"
+            content-class="max-w-72"
+            @update:model-value="selectDetailNode"
+          />
+          <Button
+            variant="ghost" size="icon-sm" class="size-7 shrink-0 rounded-md shadow-none"
+            :disabled="detailNodes.length < 2"
+            :aria-label="t('detail.next')" :title="t('detail.next')"
+            @click="navigateDetailNode(1)"
+          >
+            <Icon icon="tabler:chevron-right" :width="14" :height="14" />
+          </Button>
+        </div>
+      </header>
 
-      <div v-if="appStore.nodeDetailSectionTabsEnabled" class="px-4 overflow-x-auto">
-        <Tabs v-model="activeDetailSection" class="w-full">
-          <TabsList class="w-max h-8 bg-background/50 backdrop-blur-xl rounded-md">
-            <TabsTrigger value="overview" class="h-6.5 flex-none shrink-0 gap-1 text-xs border-none data-[state=active]:text-selection shadow-none rounded-sm">
-              <Icon icon="tabler:layout-dashboard" :width="12" :height="12" />
-              {{ t('detail.overview') }}
-            </TabsTrigger>
-            <TabsTrigger value="load" class="h-6.5 flex-none shrink-0 gap-1 text-xs border-none data-[state=active]:text-selection shadow-none rounded-sm">
-              <Icon icon="tabler:activity" :width="12" :height="12" />
-              {{ t('common.load') }}
-            </TabsTrigger>
-            <TabsTrigger value="ping" class="h-6.5 flex-none shrink-0 gap-1 text-xs border-none data-[state=active]:text-selection shadow-none rounded-sm">
-              <Icon icon="tabler:timeline" :width="12" :height="12" />
-              {{ t('common.latency') }}
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
-      </div>
+      <Tabs v-if="appStore.nodeDetailSectionTabsEnabled" v-model="activeDetailSection" class="px-4">
+        <TabsList class="grid h-12 w-full grid-cols-3 gap-1 rounded-xl border-0 bg-card/48 p-1.5 shadow-inner backdrop-blur-xl">
+          <TabsTrigger
+            value="overview"
+            class="detail-section-trigger h-9 rounded-lg !border-0 bg-transparent text-xs font-semibold text-muted-foreground shadow-none ring-0 transition-colors data-[state=active]:ring-0"
+          >
+            <Icon icon="tabler:layout-dashboard" :width="14" :height="14" />
+            {{ t('detail.overview') }}
+          </TabsTrigger>
+          <TabsTrigger
+            value="load"
+            class="detail-section-trigger h-9 rounded-lg !border-0 bg-transparent text-xs font-semibold text-muted-foreground shadow-none ring-0 transition-colors data-[state=active]:ring-0"
+          >
+            <Icon icon="tabler:activity" :width="14" :height="14" />
+            {{ t('common.load') }}
+          </TabsTrigger>
+          <TabsTrigger
+            value="ping"
+            class="detail-section-trigger h-9 rounded-lg !border-0 bg-transparent text-xs font-semibold text-muted-foreground shadow-none ring-0 transition-colors data-[state=active]:ring-0"
+          >
+            <Icon icon="tabler:timeline" :width="14" :height="14" />
+            {{ t('common.latency') }}
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
 
       <!-- 价格指标卡片 -->
-      <div v-if="!appStore.nodeDetailSectionTabsEnabled || activeDetailSection === 'overview'" class="px-4 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
+      <div v-if="!appStore.nodeDetailSectionTabsEnabled || activeDetailSection === 'overview'" class="px-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
         <CardX
           v-for="item in metricCards" :key="item.key" hoverable size="small"
-          class="group h-full bg-background/50 border-none hover:bg-background transition-all rounded-md"
+          class="group h-full rounded-xl border-white/9 bg-card/42 transition-all"
           content-class="h-full !p-3"
         >
           <DataTooltip
@@ -635,39 +666,35 @@ const metricCards = computed<MetricCard[]>(() => appStore.detailMetricCardOrder.
         </CardX>
       </div>
 
-      <!-- 硬件信息 -->
-      <div v-if="!appStore.nodeDetailSectionTabsEnabled || activeDetailSection === 'overview'" class="px-4 gap-4 grid grid-cols-1 lg:grid-cols-2">
-        <CardX
-          :title="t('detail.hardware')" size="small" content-class="flex-1"
-          class="group h-full bg-background/50 border-none hover:bg-background transition-all rounded-md"
-        >
-          <div class="flex flex-col gap-3 h-full">
-            <!-- CPU 信息（跨全宽） -->
-            <div class="min-w-0 flex flex-col gap-2 rounded-sm bg-slate-500/5 p-2">
-              <div class="flex items-center justify-between gap-2 text-muted-foreground">
-                <div class="flex min-w-0 items-center gap-1">
-                  <Icon icon="icon-park-outline:cpu" :width="14" :height="14" />
-                  <span class="text-xs sm:text-sm">CPU</span>
-                </div>
+      <!-- 硬件 / 系统 / 存储 / 网络信息（GlassOps 两列信息卡） -->
+      <section v-if="!appStore.nodeDetailSectionTabsEnabled || activeDetailSection === 'overview'" class="grid grid-cols-1 gap-3 px-4 lg:grid-cols-2">
+        <CardX :title="t('detail.hardware')" size="small" class="h-full rounded-xl border-white/9 bg-card/42">
+          <div class="grid grid-cols-1 gap-x-5 gap-y-4 min-[390px]:grid-cols-2">
+            <div class="min-w-0 min-[390px]:col-span-2">
+              <div class="mb-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Icon icon="tabler:cpu" :width="14" :height="14" />
+                <span>CPU</span>
                 <a
                   :href="cpuBenchmarkUrl"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-sm bg-slate-500/8 px-2 py-1 text-[11px] text-muted-foreground transition-colors hover:bg-slate-500/12 hover:text-foreground"
+                  class="ml-auto inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] transition-colors hover:bg-background/60 hover:text-foreground"
                   :title="t('detail.benchmarkLink')"
+                  @click.stop
                 >
-                  <Icon icon="tabler:chart-bar" :width="13" :height="13" />
                   <span class="hidden sm:inline">{{ t('detail.benchmarkTitle') }}</span>
                   <span class="sm:hidden">CPU Mark</span>
-                  <Icon icon="tabler:external-link" :width="11" :height="11" />
+                  <Icon icon="tabler:external-link" :width="10" :height="10" />
                 </a>
               </div>
-              <span class="text-xs sm:text-sm break-all">{{ data.cpu_name }} ({{ data.cpu_cores }} vCPU)</span>
+              <div class="break-words text-sm font-medium text-foreground/90">
+                {{ data.cpu_name }} ({{ data.cpu_cores }} vCPU)
+              </div>
               <DataTooltip
                 as="div"
                 placement="top"
                 :content="t('detail.benchmarkHelp', { cores: data.cpu_cores, description: cpuBenchmarkRating.description })"
-                class="mt-1 flex w-full items-center gap-2"
+                class="mt-2 flex w-full items-center gap-2"
                 content-class="w-72 whitespace-normal break-words text-left"
               >
                 <span class="shrink-0 text-xs font-bold" :class="cpuBenchmarkTierTextClass">{{ cpuBenchmarkRating.tier }}</span>
@@ -681,118 +708,94 @@ const metricCards = computed<MetricCard[]>(() => appStore.detailMetricCardOrder.
                 <span class="shrink-0 text-[11px] text-muted-foreground">{{ cpuBenchmarkRating.label }}</span>
               </DataTooltip>
             </div>
-
-            <!-- IP/架构 · 虚拟化 · GPU(仅在存在时)，列数随数量自适应避免留空，整体撑满高度 -->
-            <div class="grid gap-3 flex-1 auto-rows-fr" :class="hardwareSmallItems.length <= 2 ? 'grid-cols-2' : 'grid-cols-3'">
-              <div
-                v-for="item in hardwareSmallItems" :key="item.label"
-                class="min-w-0 flex flex-col gap-1 rounded-sm bg-slate-500/5 p-2"
-              >
-                <div class="flex gap-1 items-center text-muted-foreground">
-                  <Icon v-if="item.icon" :icon="item.icon" :width="14" :height="14" />
-                  <span class="min-w-0 break-words text-xs sm:text-sm">{{ t(item.label) }}</span>
-                </div>
-                <span class="text-xs sm:text-sm break-words">{{ item.value }}</span>
+            <div v-for="item in hardwareSmallItems" :key="item.label" class="min-w-0">
+              <div class="mb-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Icon v-if="item.icon" :icon="item.icon" :width="14" :height="14" />
+                <span>{{ t(item.label) }}</span>
+              </div>
+              <div class="break-words text-sm font-medium text-foreground/90">
+                {{ item.value }}
               </div>
             </div>
           </div>
         </CardX>
 
-        <CardX
-          :title="t('detail.system')" size="small" content-class="flex-1"
-          class="group h-full bg-background/50 border-none hover:bg-background transition-all rounded-md"
-        >
-          <div class="gap-3 grid grid-cols-1 sm:grid-cols-2 h-full sm:auto-rows-fr">
-            <div
-              v-for="item in systemInfo" :key="item.label"
-              class="min-w-0 flex flex-col gap-1 rounded-sm bg-slate-500/5 p-2"
-            >
-              <div class="flex gap-1 items-center text-muted-foreground">
+        <CardX :title="t('detail.system')" size="small" class="h-full rounded-xl border-white/9 bg-card/42">
+          <div class="grid grid-cols-1 gap-x-5 gap-y-4 min-[390px]:grid-cols-2">
+            <div v-for="item in systemInfo" :key="item.label" class="min-w-0">
+              <div class="mb-1 flex items-center gap-1.5 text-xs text-muted-foreground">
                 <Icon v-if="item.icon" :icon="item.icon" :width="14" :height="14" />
-                <span class="text-xs sm:text-sm">{{ t(item.label) }}</span>
+                <span>{{ t(item.label) }}</span>
               </div>
-              <div class="flex min-w-0 gap-2 items-center">
+              <div class="flex min-w-0 items-center gap-2 break-words text-sm font-medium text-foreground/90">
                 <img v-if="item.label === 'detail.operatingSystem'" :src="getOSImage(data.os)" :alt="getOSName(data.os)" class="size-5 shrink-0">
-                <span class="text-xs sm:text-sm break-words">{{ item.value }}</span>
+                <span class="break-words">{{ item.value }}</span>
               </div>
             </div>
           </div>
         </CardX>
 
-        <CardX
-          :title="t('detail.storage')" size="small"
-          class="group h-full bg-background/50 border-none hover:bg-background transition-all rounded-md"
-        >
-          <div class="gap-3 grid grid-cols-3">
-            <div
-              v-for="item in storageInfo" :key="item.label"
-              class="min-w-0 flex flex-col gap-1 rounded-sm bg-slate-500/5 p-2"
-            >
-              <div class="flex gap-1 items-center text-muted-foreground">
+        <CardX :title="t('detail.storage')" size="small" class="h-full rounded-xl border-white/9 bg-card/42">
+          <div class="grid grid-cols-1 gap-x-5 gap-y-4 min-[390px]:grid-cols-3">
+            <div v-for="item in storageInfo" :key="item.label" class="min-w-0">
+              <div class="mb-1 flex items-center gap-1.5 text-xs text-muted-foreground">
                 <Icon v-if="item.icon" :icon="item.icon" :width="14" :height="14" />
-                <span class="text-xs sm:text-sm">{{ t(item.label) }}</span>
+                <span>{{ t(item.label) }}</span>
               </div>
-              <span class="text-xs sm:text-sm break-words">{{ item.value }}</span>
+              <div class="break-words text-sm font-medium text-foreground/90">
+                {{ item.value }}
+              </div>
             </div>
           </div>
         </CardX>
 
-        <CardX
-          :title="t('detail.network')" size="small"
-          class="group h-full bg-background/50 border-none hover:bg-background transition-all rounded-md"
-          content-class="pt-0"
-        >
-          <div class="gap-3 grid grid-cols-2">
-            <div class="relative min-w-0 overflow-hidden rounded-sm bg-slate-500/5 p-2">
+        <CardX :title="t('detail.network')" size="small" class="h-full rounded-xl border-white/9 bg-card/42">
+          <div class="grid grid-cols-1 gap-x-5 gap-y-4 min-[390px]:grid-cols-2">
+            <div class="relative min-w-0 overflow-hidden rounded-lg">
               <div
                 v-if="hasTrafficLimit"
-                class="absolute inset-y-0 left-0 rounded-sm pointer-events-none transition-[width,background-color] duration-300 ease-out"
+                class="absolute inset-y-0 left-0 rounded-lg pointer-events-none transition-[width,background-color] duration-300 ease-out"
                 :class="trafficProgressClass"
                 :style="trafficProgressStyle"
               />
-              <div class="relative flex flex-col gap-1.5">
-                <div class="flex flex-wrap gap-1 items-center text-muted-foreground">
-                  <Icon icon="icon-park-outline:transfer-data" :width="14" :height="14" />
-                  <span class="text-xs sm:text-sm">{{ t('common.totalTraffic') }}</span>
-                  <Badge
-                    v-for="proto in ipSupport" :key="proto" variant="outline"
-                    class="!text-[10px] rounded text-emerald-600 border-emerald-600/25 px-1 py-0 leading-none"
-                  >
-                    {{ proto }}
-                  </Badge>
-                  <div class="flex-1" />
-                  <span class="hidden sm:block text-[11px] font-medium text-foreground/70">
+              <div class="relative">
+                <div class="mb-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <Icon icon="tabler:arrows-transfer-up-down" :width="14" :height="14" />
+                  <span>{{ t('common.totalTraffic') }}</span>
+                  <span class="ml-auto hidden text-[11px] font-medium text-foreground/70 sm:block">
                     {{ formatBytes(data?.net_total_up ?? 0) }} / {{ formatBytes(data?.net_total_down ?? 0) }}
                   </span>
                 </div>
-                <span class="text-xs sm:text-sm break-all">{{ trafficUsageText }}</span>
-                <span v-if="hasPeak" class="text-[10px] text-muted-foreground/80 flex flex-wrap items-center gap-2 leading-none">
+                <div class="break-words text-sm font-medium leading-relaxed text-foreground/90">
+                  {{ trafficUsageText }}
+                </div>
+                <span v-if="hasPeak" class="mt-1 flex flex-wrap items-center gap-2 text-[10px] leading-none text-muted-foreground/80">
                   <span>{{ t('detail.dailyPeak') }}</span>
-                  <span class="text-green-600 flex items-center gap-0.5">
+                  <span class="flex items-center gap-0.5 text-green-600">
                     <Icon icon="tabler:chevron-up" width="10" height="10" />{{ formatBytesPerSecond(peakNetOut) }}
                   </span>
-                  <span class="text-blue-600 flex items-center gap-0.5">
+                  <span class="flex items-center gap-0.5 text-blue-600">
                     <Icon icon="tabler:chevron-down" width="10" height="10" />{{ formatBytesPerSecond(peakNetIn) }}
                   </span>
                 </span>
               </div>
             </div>
-            <div class="min-w-0 flex flex-col gap-1 rounded-sm bg-slate-500/5 p-2">
-              <div class="flex gap-1 items-center text-muted-foreground">
-                <Icon icon="icon-park-outline:dashboard-one" :width="14" :height="14" />
-                <span class="text-xs sm:text-sm">{{ t('detail.speed') }}</span>
+            <div class="min-w-0">
+              <div class="mb-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Icon icon="tabler:gauge" :width="14" :height="14" />
+                <span>{{ t('detail.speed') }}</span>
               </div>
-              <span class="text-xs sm:text-sm break-all flex flex-row flex-wrap items-center gap-1">
+              <div class="flex flex-row flex-wrap items-center gap-1 break-all text-sm font-medium leading-relaxed text-foreground/90">
                 <Icon icon="tabler:chevron-up" width="12" height="12" />
                 {{ formatBytesPerSecond(data?.net_out ?? 0) }}
                 <span class="px-0.5" />
                 <Icon icon="tabler:chevron-down" width="12" height="12" />
                 {{ formatBytesPerSecond(data?.net_in ?? 0) }}
-              </span>
+              </div>
             </div>
           </div>
         </CardX>
-      </div>
+      </section>
 
       <LoadChart v-if="!appStore.nodeDetailSectionTabsEnabled || activeDetailSection === 'load'" :uuid="data.uuid" class="px-4" />
       <PingChart v-if="!appStore.nodeDetailSectionTabsEnabled || activeDetailSection === 'ping'" :uuid="data.uuid" class="px-4" />

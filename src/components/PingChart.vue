@@ -792,7 +792,7 @@ onBeforeUnmount(() => {
           <div
             v-for="task in latestValues" :key="task.id"
             :data-ping-task-id="task.id"
-            class="p-2 rounded-md bg-background/50 hover:bg-background hover:shadow-[0_0_0_2px] hover:shadow-primary/10 flex gap-3 cursor-pointer select-none transition-all items-center"
+            class="flex cursor-pointer select-none items-center gap-3 rounded-lg border border-white/8 bg-background/35 p-2.5 transition-all hover:border-white/15 hover:bg-background/55 hover:shadow-[0_10px_28px_-20px_rgba(0,0,0,0.9)]"
             :class="[!selectedTaskIds.includes(task.id) && 'ring-1 ring-inset ring-border/80']"
             :onmouseover="(e: MouseEvent) => ((e.currentTarget as HTMLElement).style.borderColor = task.color)"
             :onmouseout="(e: MouseEvent) => ((e.currentTarget as HTMLElement).style.borderColor = '')"
@@ -923,7 +923,7 @@ onBeforeUnmount(() => {
         </div>
 
         <!-- 图表 -->
-        <div class="h-80 bg-background/50 p-4 rounded-md">
+        <div class="h-80 rounded-xl border border-white/9 bg-card/42 p-4">
           <VChart :option="pingChartOption" autoresize />
         </div>
       </template>

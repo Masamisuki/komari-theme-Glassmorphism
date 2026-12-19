@@ -12,6 +12,10 @@
 
 ## 当前任务
 
+- 状态：in-progress，2026-12-19 个人 fork 移植 GlassOps 节点详情页样式，版本 3.5.3 -> 3.5.4。
+- 范围：用户选方案 1（样式照搬、功能保留）。InstanceDetail 模板改为 GlassOps 布局：头部卡（返回/大国旗/节点名+在线徽章/系统·架构/IP 与标签徽章/厂商标识/收藏与节点切换 pill）、全宽分段 Tabs（保留概览/负载/延迟三页与设置开关）、指标卡与硬件/系统/存储/网络信息卡改为 rounded-xl border-white/9 bg-card/42、信息项去掉底色小格改为图标标签+值；LoadChart 图表卡与 PingChart 任务卡/图表容器同步该卡片样式；新增 detail-section-trigger 激活态样式。脚本逻辑不变：指标卡配置、价格屏蔽、厂商/GPU/CPU 跑分、流量进度与峰值、键盘切换、i18n 均保留。
+- 验证：待 lint / build / 视觉测试（detail 快照预计更新）与推送后 Actions / Release 核对。
+
 - 状态：done，2026-12-19 个人 fork 移植 GlassOps 三套地球样式并默认开启自定义背景，版本 3.5.2 -> 3.5.3，已发布。
 - 范围：从 schmidttt/komari-glassops（MIT，基于本主题）移植 realistic（实时昼夜/城市灯光/透明大气层/节点光轨）、cobe（冰青点阵/经纬网/环形轨道/星芒）、tiled（本地单色国家分区地图）三套渲染器及 EarthMeteorOverlay、earthMeteor 工具、world-countries-110m.geojson 国家边界数据，替换现有三套。用户明确要求地球保持现有尺寸（max-w-md 28rem，不用 GlassOps 最大 49rem 的大地球）；贴图保留本主题 webp；保留 NodeEarthGlobe 的能力检测与 renderError 降级到 tiled（两个 WebGL 渲染器新增 emit）；节点定位数据与 IP 查询顺序不变；新增 NOTICE.md 出处说明；地球样式设置文案同步更新。
 - 追加：自定义背景默认开启，亮/暗背景地址默认 https://t.alcy.cc/ycy（manifest 默认值 + store 回退，地址留空也回退到该地址；后台已保存的关闭开关仍优先）。视觉 fixture 显式关闭背景以保持截图确定性。

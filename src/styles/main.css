@@ -492,3 +492,16 @@ header {
     background-color: rgb(20 20 35 / 0.86) !important;
   }
 }
+
+/* Detail tabs use semantic accent color without the closed outline treatment. */
+.detail-section-trigger[data-state='active'] {
+  color: color-mix(in srgb, var(--selection) 64%, var(--color-foreground) 36%) !important;
+  background-color: color-mix(in srgb, var(--selection) 21%, rgb(190 203 219 / 0.9)) !important;
+  box-shadow: 0 9px 25px -16px color-mix(in srgb, var(--selection) 76%, transparent) !important;
+}
+
+.dark .detail-section-trigger[data-state='active'] {
+  color: color-mix(in srgb, var(--selection) 64%, white 36%) !important;
+  background-color: color-mix(in srgb, var(--selection) 24%, rgb(10 14 22 / 0.76)) !important;
+  box-shadow: 0 9px 27px -15px color-mix(in srgb, var(--selection) 82%, transparent) !important;
+}
