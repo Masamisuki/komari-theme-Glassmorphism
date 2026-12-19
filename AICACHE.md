@@ -12,6 +12,10 @@
 
 ## 当前任务
 
+- 状态：in-progress，2026-12-19 个人 fork 详情页加回可配置指标卡，版本 3.5.5 -> 3.5.6。
+- 范围：用户要求保留上游可配置指标卡功能（便于跟随上游更新），其余保持 GlassOps 详情页不变。指标卡逻辑自 v3.5.4 的 InstanceDetail 恢复（detailMetricCardPreset/Keys 配置、价格屏蔽、汇率剩余价值、GPU 等），以 GlassOps 卡片样式插入头部卡与信息卡之间。同版按用户反馈把地球在线/离线数量徽章从左上角孤立位置移到地球底部居中胶囊（realistic/cobe 两种渲染器）。
+- 验证：待 lint / build / 视觉测试（detail 快照预计更新）与推送后 Actions / Release 核对。
+
 - 状态：done，2026-12-19 个人 fork 完整移植 GlassOps 节点详情页，版本 3.5.4 -> 3.5.5，已发布。
 - 范围：用户看过 v3.5.4 与 GlassOps 对比图后要求全部换掉。InstanceDetail / PingChart / LoadChart 整文件替换为 GlassOps 版本，新增其依赖 HoverInfo.vue 与 utils/metricAggregation.ts；详情页不再有指标卡排、厂商标识、CPU 跑分条，默认打开延迟页，Tabs 为延迟/负载两页。PingMonitorDialog 共用 PingChart，一并变为 GlassOps 样式。NOTICE 已更新归属。
 - 验证：lint / build 通过；视觉回归 78 通过 + 1 个 accessible 截图稳定性超时（老毛病），detail 快照更新，相关测试按 GlassOps 行为调整（默认延迟页、Ping 预设、HoverInfo 统计、图表计数）；推送 commit 07eeadc + 快照 011898b，GitHub Code Quality / Visual Regression / Release 全成功，Release v3.5.5 资产已下载核对。
