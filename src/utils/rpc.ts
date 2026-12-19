@@ -240,7 +240,7 @@ export interface PingTaskInfo {
   weight?: number
   name: string
   interval: number
-  loss: number
+  loss?: number
   default_on?: boolean
   clients?: string[]
   p99?: number

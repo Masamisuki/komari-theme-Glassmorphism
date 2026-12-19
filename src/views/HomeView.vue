@@ -267,7 +267,7 @@ const deferredNodeCardHeight = computed(() => {
   const taskCount = Math.max(appStore.threeNetPingTaskIds.length, ...Object.values(appStore.threeNetPingNodeTaskBindings).map(ids => ids.length))
   const rowHeight = sparkline
     ? { mini: 22, compact: 24, comfortable: 26, large: 28 }[size]
-    : { mini: 36, compact: 50, comfortable: 54, large: 62 }[size]
+    : { mini: 31, compact: 37, comfortable: 40, large: 43 }[size]
   return base + Math.max(0, taskCount - 1) * rowHeight
 })
 

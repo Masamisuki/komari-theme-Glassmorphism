@@ -350,7 +350,6 @@ async function loadMetricPingPayload(nodeUuid: string): Promise<{
       id: taskId,
       name: pingTaskName(series) || `Task ${taskId}`,
       interval: series.interval_seconds ?? 0,
-      loss: 0,
     })
   }
 
@@ -1718,7 +1717,7 @@ onBeforeUnmount(() => {
                     丢包率
                   </div>
                   <div class="truncate text-[11px] font-semibold tabular-nums">
-                    {{ task.loss.toFixed(2) }}%{{ task.loss_approximate ? '≈' : '' }}
+                    {{ task.loss !== undefined && Number.isFinite(task.loss) ? `${task.loss.toFixed(2)}%${task.loss_approximate ? '≈' : ''}` : '-' }}
                   </div>
                 </div>
                 <div class="min-w-0 rounded-md bg-slate-500/6 px-1.5 py-1">

@@ -57,3 +57,16 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Personal fork additions (Masamisuki/komari-theme-Glassmorphism)
+- schmidttt / komari-glassops (MIT)
+  https://github.com/schmidttt/komari-glassops
+  Earth renderers (realistic/cobe/tiled), meteor overlay, node detail page,
+  load/ping charts, HoverInfo and metric aggregation, with local changes
+  (original globe size, WebP textures, renderError fallback, restored
+  configurable detail metric cards).
+- vlongx / komari-theme-Glassmorphism-three-network (MIT)
+  https://github.com/vlongx/komari-theme-Glassmorphism-three-network
+  Compact two-panel three-network latency/loss card layout.
+- Natural Earth 1:110m country boundaries: public domain.
+- NASA Earth Observatory Black Marble night-light imagery: public domain.

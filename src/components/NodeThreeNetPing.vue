@@ -163,14 +163,14 @@ function inspectKeyboard(event: KeyboardEvent, id: number | string, count: numbe
         <button
           v-for="metric in (['latency', 'loss'] as const)" :key="metric" type="button"
           class="group/panel relative flex min-w-0 flex-col rounded-lg bg-slate-500/5 text-left"
-          :class="[panelClass, !props.node.online && 'blur-xs opacity-50']"
+          :class="[panelClass, !props.node.online && 'blur-xs']"
           :title="metric === 'latency' ? t('ping.hourlyLatency') : t('ping.hourlyLoss')"
           :aria-label="metric === 'latency' ? t('ping.hourlyLatency') : t('ping.hourlyLoss')"
           @click="emit('open')"
         >
           <span class="flex w-full items-center justify-between text-[11px] leading-none">
             <span class="text-muted-foreground">{{ metric === 'latency' ? t('common.latency') : t('common.loss') }}</span>
-            <span v-if="panelRows.length > 1" class="text-[10px] text-muted-foreground/70">{{ t('ping.threeNetworks') }}</span>
+            <span v-if="panelRows.length >= 3" class="text-[10px] text-muted-foreground/70">{{ t('ping.threeNetworks') }}</span>
           </span>
           <span class="grid min-h-0 w-full flex-1 gap-1" :style="{ gridTemplateRows: `repeat(${panelRows.length}, minmax(0, 1fr))` }">
             <span

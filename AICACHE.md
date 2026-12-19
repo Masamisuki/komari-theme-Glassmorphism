@@ -12,49 +12,53 @@
 
 ## 当前任务
 
-- 状态：in-progress，2026-12-20 个人 fork 版本号重置为 3.6.0。
-- 范围：用户选择以 3.6.0 作为 fork 首个正式版（避免与已有 v3.5.1 标签冲突导致更新回旧包），后续按 3.6.x 递增。包含 v3.5.17 的负载标签撤销。
-- 验证：待推送后 Actions / Release 核对。
+- 状态：in-progress，2026-12-20 个人 fork 审查剩余小修批次，版本 3.6.0 -> 3.6.1。
+- 范围：Ping 丢包率无数据时显示「-」而非假 0.00%；GlassOps/vlongx/Natural Earth/NASA 归属同步进发布包 THIRD-PARTY-NOTICES；三网徽标仅 3 个任务时显示、离线不再双重变暗；延迟渲染占位行高按新面板重算；README 改 fork 链接、AICACHE 历史条目关闭。
+- 验证：待 lint / build / 视觉测试与推送后 Actions / Release 核对。
 
-- 状态：in-progress，2026-12-20 个人 fork 撤销节点卡负载标签，版本 3.5.16 -> 3.5.17。
+- 状态：done，2026-12-20 个人 fork 版本号重置为 3.6.0。
+- 范围：用户选择以 3.6.0 作为 fork 首个正式版（避免与已有 v3.5.1 标签冲突导致更新回旧包），后续按 3.6.x 递增。包含 v3.5.17 的负载标签撤销。
+- 验证：已发布并核对 Release。
+
+- 状态：done，2026-12-20 个人 fork 撤销节点卡负载标签，版本 3.5.16 -> 3.5.17。
 - 范围：用户不想要「负载」二字，节点卡 CPU 负载恢复裸数字显示，仅保留悬停说明。
 - 验证：待 lint / build 与推送后 Actions / Release 核对。
 
-- 状态：in-progress，2026-12-20 个人 fork 节点卡 CPU 负载可读性，版本 3.5.15 -> 3.5.16。
+- 状态：done，2026-12-20 个人 fork 节点卡 CPU 负载可读性，版本 3.5.15 -> 3.5.16。
 - 范围：节点卡 CPU 下方裸数字「0.07, 0.02, 0.00」改为「负载 0.07 · 0.02 · 0.00」并加悬停说明（1/5/15 分钟平均）；mini 布局同步标注。
-- 验证：待 lint / build / 视觉测试与推送后 Actions / Release 核对。
+- 验证：已发布并核对 Release。
 
-- 状态：in-progress，2026-12-20 个人 fork 主题更新源修正，版本 3.5.14 -> 3.5.15。
+- 状态：done，2026-12-20 个人 fork 主题更新源修正，版本 3.5.14 -> 3.5.15。
 - 范围：komari-theme.json 的 url 由上游仓库改为 fork 仓库 Masamisuki/komari-theme-Glassmorphism，author 标注 Masamisuki (based on sanrokamlan)。Komari 后台「更新主题」按 manifest url 下载最新 release，此前会更新回上游原版；改后更新到 fork 的最新版。
 - 验证：待 lint / build 与推送后 Actions / Release 核对。
 
-- 状态：in-progress，2026-12-20 个人 fork 三网面板顺序修正，版本 3.5.13 -> 3.5.14。
+- 状态：done，2026-12-20 个人 fork 三网面板顺序修正，版本 3.5.13 -> 3.5.14。
 - 范围：三网延迟/丢包面板不再按联通/电信/移动固定排序，改为用户在 Ping 任务配置中勾选的顺序；运营商仅决定圆点颜色。
-- 验证：待 lint / build / 视觉测试与推送后 Actions / Release 核对。
+- 验证：已发布并核对 Release。
 
-- 状态：in-progress，2026-12-20 个人 fork 地球性能与纹理降级修复，版本 3.5.12 -> 3.5.13。
+- 状态：done，2026-12-20 个人 fork 地球性能与纹理降级修复，版本 3.5.12 -> 3.5.13。
 - 范围：realistic syncSolarLighting 的 DOM 写入节流到 120ms（shader uniform 仍逐帧）；cobe 初始离屏不启动 RAF、完全静止时跳过轨道样式重建；流星层响应式状态仅变化时写入；realistic 纹理加载失败 emit renderError 降级平铺地图，onGlobeReady 15 秒超时同样降级。无视觉变化。
-- 验证：待 lint / build / 视觉测试与推送后 Actions / Release 核对。
+- 验证：已发布并核对 Release。
 
-- 状态：in-progress，2026-12-19 个人 fork 流星错位与死开关处理，版本 3.5.11 -> 3.5.12。
+- 状态：done，2026-12-19 个人 fork 流星错位与死开关处理，版本 3.5.11 -> 3.5.12。
 - 范围：realistic 地球本体/光晕/流星层收进同一平移层（md 起上移 28px），徽章留在壳层不动，修复流星落点与移动端光晕错位；删除已失效的「详情页分区标签页」设置（manifest/store/i18n），详情页保持 GlassOps 延迟/负载标签页。
-- 验证：待 lint / build / i18n / 视觉测试与推送后 Actions / Release 核对。
+- 验证：已发布并核对 Release。
 
-- 状态：in-progress，2026-12-19 个人 fork 代码审查安全/隐私/数据准确性修复，版本 3.5.10 -> 3.5.11。
+- 状态：done，2026-12-19 个人 fork 代码审查安全/隐私/数据准确性修复，版本 3.5.10 -> 3.5.11。
 - 范围：LoadChart GPU 设备名与 seriesName tooltip 转义；详情页自定义标签受 nodeTagsVisible 控制；LoadChart 后端已降采样 metric 历史直通不再二次抽稀，请求加 sequence/uuid 竞态守卫与实时轮询 in-flight 守卫；Ping 削峰改用不填断点的 smoothPingChartDisplayRows；三网面板标签保留任务原名（地区/版本信息）。
-- 验证：待 lint / type-check / build / 视觉测试与推送后 Actions / Release 核对。
+- 验证：已发布并核对 Release。
 
-- 状态：in-progress，2026-12-19 个人 fork 地球本体上移对齐卡片顶部，版本 3.5.9 -> 3.5.10。
+- 状态：done，2026-12-19 个人 fork 地球本体上移对齐卡片顶部，版本 3.5.9 -> 3.5.10。
 - 范围：用户截图显示徽章已与总览卡顶部齐平，但地球本体顶部仍低于卡片。徽章位置不动，realistic 地球 host 与光晕、cobe stage 在 md 起上移 28px，使地球顶部与「实时上行」卡片顶部平行。
-- 验证：待 lint / build / 视觉测试与推送后 Actions / Release 核对。
+- 验证：已发布并核对 Release。
 
-- 状态：in-progress，2026-12-19 个人 fork 地球/徽章/总览卡顶部对齐，版本 3.5.8 -> 3.5.9。
+- 状态：done，2026-12-19 个人 fork 地球/徽章/总览卡顶部对齐，版本 3.5.8 -> 3.5.9。
 - 范围：用户要求徽章、地球与「实时上行」卡片顶部完全平行，徽章位置不要乱动（保持地球左上角贴近该卡）。地球壳 md 起 translate-y-0（与总览卡同行顶部对齐），徽章 top-0。
-- 验证：待 lint / build / 视觉测试与推送后 Actions / Release 核对。
+- 验证：已发布并核对 Release。
 
-- 状态：in-progress，2026-12-19 个人 fork 地球位置上移，版本 3.5.7 -> 3.5.8。
+- 状态：done，2026-12-19 个人 fork 地球位置上移，版本 3.5.7 -> 3.5.8。
 - 范围：用户反馈地球再往上一点更好。realistic/cobe 地球壳 md 起由 translate-y-0 改为 -translate-y-8（上移 32px），尺寸不变，徽章随壳一起上移。
-- 验证：待 lint / build / 视觉测试与推送后 Actions / Release 核对。
+- 验证：已发布并核对 Release。
 
 - 状态：done，2026-12-19 个人 fork 首页对齐与徽章位置修正，版本 3.5.6 -> 3.5.7，已发布。
 - 范围：用户反馈筛选栏与右侧视图/搜索按钮不在同一水平线（iPad 宽度下 xl 断点未触发、两行排列），改为 lg 断点起同行对齐；地球在线/离线徽章从地球底部（被遮挡）移到地球左上角、贴近「实时上行」总览卡。
@@ -77,23 +81,23 @@
 - 追加：自定义背景默认开启，亮/暗背景地址默认 https://t.alcy.cc/ycy（manifest 默认值 + store 回退，地址留空也回退到该地址；后台已保存的关闭开关仍优先）。视觉 fixture 显式关闭背景以保持截图确定性。
 - 验证：本地 lint / i18n / build 通过；完整视觉回归首轮 75 通过、4 失败（tiled 快照更新、geo 图例定位适配、cobe context-lost 降级补齐、accessible 截图超时重跑通过），修复后全量复跑 78 通过、1 个 accessible 截图稳定性超时（单独重跑通过，CI 有 1 次重试）；推送 commit 7772f98 + tiled 快照 a697082，Code Quality / Visual Regression / Release 工作流均成功，Release v3.5.3 资产已下载核对（manifest 3.5.3、背景默认开、亮/暗地址均为 https://t.alcy.cc/ycy、IP 查询顺序不变）。
 
-- 状态：in-progress，2026-12-19 个人 fork 地球 IP 查询默认顺序调整，版本 3.5.1 -> 3.5.2。
+- 状态：done，2026-12-19 个人 fork 地球 IP 查询默认顺序调整，版本 3.5.1 -> 3.5.2。
 - 原因：默认第一源 api.ip.sb 对部分新分配网段数据明显过时（香港 IP 返回拉脱维亚、新加坡 IP 返回德国），而 ipinfo.io / ipwho.is 均返回正确城市；主题按顺序取第一个成功结果，错误结果会直接落点。
 - 范围：默认回退链改为 ipinfo.io -> ipwho.is -> ipapi.co -> api.ip.sb（ip.sb 降为最后回退，不删除）；同步 komari-theme.json 设置默认值、ipGeoProviders 默认链、ipGeoHelper 内置解析器顺序与 geo 优先级测试。缓存键包含配置串，改顺序后旧错误缓存自动失效。注意：后台已保存过旧顺序的站点需在主题设置「地球 IP 查询地址」里手动改成新顺序，主题默认值不会覆盖已保存值。
 - 验证：本地 lint、build（zip 内 manifest 版本 3.5.2 与新默认顺序）与 geo 相关视觉测试 3/3 通过；推送后 Actions / Release 待核对。
 
-- 状态：in-progress，2026-12-19 个人 fork（Masamisuki/komari-theme-Glassmorphism）卡片样式移植与筛选栏修复，版本 3.5.0 -> 3.5.1。
+- 状态：done，2026-12-19 个人 fork（Masamisuki/komari-theme-Glassmorphism）卡片样式移植与筛选栏修复，版本 3.5.0 -> 3.5.1。
 - 范围：M4 UI/UX only。节点卡片保留 CPU / 内存 / 硬盘 / 流量彩色图标；三网非曲线模式改为左延迟 / 右丢包双栏紧凑面板，每栏联通 / 电信 / 移动一行（彩色圆点 + 数值 + 细方柱），数据仍走既有 useThreeNetPing 一小时窗口统计与任务绑定，曲线模式不变；首页快捷控制栏不再 flex-1 拉伸整行，改为紧凑靠左排列。
 - 验证：本地 lint、i18n:check、build（zip 顶层 manifest / preview / dist）与完整 Playwright 视觉回归 79/79 通过（含新增三网双栏与快捷栏紧凑断言），截图快照在容差内无需更新；已推送 fork main（c8e5f3f）；fork 的 Actions 初始为禁用状态，已启用，本次提交用于触发工作流与 v3.5.1 Release。
 
-- 状态：in-progress，2026-10-29 评估与处理最新 Issue #63 / #64；M4 链接与统计展示，M3 地理查询异步失效，M6 回归与发布验证。
+- 状态：done，2026-10-29 评估与处理最新 Issue #63 / #64；M4 链接与统计展示，M3 地理查询异步失效，M6 回归与发布验证。
 - 计划：#63 后台使用原生链接；地理查询按配置顺序回退、缓存隔离与过期请求失效、城市分组避免非英文名称冲突；#64 三网显示最近一小时窗口平均值并明确口径。验证后发布并回复。
 - 初始状态：HEAD / origin/main = d68e4e1；保留原有 AICACHE 修改、5 张 docs 图片删除及 output/tmp。gh auth status 被自动审批策略拒绝，不判断凭据失效；公开 REST 及 git fetch 可用。
 - 证据边界：已确认代码缺陷，但尚无反馈者实际 IP / 查询响应，不能断言 JP 城市变化的唯一原因。
 - 实现与验证：原生后台链接、三网一小时窗口统计、查询源顺序 / 配置缓存隔离 / generation 保护 / 非英文城市 ID；lint、类型检查 / build、diff --check、38 项相关回归分别通过（8 项新浏览器场景、3 项发布脚本回归及 27 项既有相关回归）。本地 zip 版本 3.4.4 / 776 entries，顶层 manifest / preview / dist；截图人工查看无新布局问题。构建只有既有 PURE 注释与大 chunk 警告。
 - Issue 决策：#64 发布核验后回复关闭；#63 提供具体改动及外部 IP 库限制，保留打开等待实际 JP 城市现象确认。现有发布收尾工作流新增 Verify-Issues（只回复）与 Issue-Reply-N（明确回复正文），保留全部检查 / digest / tag 验证，3 项脚本用例覆盖失败不写、幂等与只回复优先。
 
-- 状态：in-progress，Issue #62 修复与 v3.4.3 发布（2026-10-20）。用户授权修复、发布、推送、回复及关闭 issue。
+- 状态：done，Issue #62 修复与 v3.4.3 发布（2026-10-20）。用户授权修复、发布、推送、回复及关闭 issue。
 - 范围：M4 节点 / 全局失效任务显式移除入口；M6 聚焦回归与发布核验。任务目录为空或加载失败也允许主动移除；不根据搜索结果或目录错误自动删除绑定。
 - 计划：实现 -> lint / build / 聚焦浏览器回归 -> 版本与 README -> 提交 / 推送 main -> 核对 Actions / tag / 下载包 / SHA-256 -> 回复并关闭 #62。
 - 初始 Git：HEAD 与 origin/main 均为 fa48ccd；保留用户原有 5 张 docs 预览图删除和 output/tmp。gh auth status 被自动审批策略拒绝，未读取凭据；公开 REST 可核验，Git fetch 可用。
@@ -163,7 +167,7 @@
 - 交付：本地包 `komari-theme-Glassmorphism-build-e0aedb0.zip`；修复前后截图保存在 `test-results/ping-tooltip-*.png`。未提交、推送、改版本或发布，Issue #59 仍打开。
 - 工作区：原有 AICACHE 内容、5 张历史预览图删除及 output/tmp 目录均保留，不纳入本次源码修复。
 
-- 状态：in-progress，Issue #56 暗色模式原生下拉弹层修复
+- 状态：done，Issue #56 暗色模式原生下拉弹层修复
 - 目标：将详情页节点切换器和财务详情中的 6 个原生 `<select>` 替换为主题可控的 reka-ui Select，核对自动发布流程，推送修复并关闭 Issue #56。
 - 里程碑：M4 UI/UX 兼容性修复 + M6 发布验证；不修改 Komari API 或业务计算。
 - 范围：新增共享主题 Select 组件，保留现有值更新与节点导航行为；远端已有 v3.3.7，本次发布版本递增为 v3.3.8。
