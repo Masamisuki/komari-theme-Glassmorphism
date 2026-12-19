@@ -98,10 +98,8 @@ for (const hours of [168, 720]) {
     await page.goto('/')
     await page.getByRole('button', { name: '主控-洛杉矶 延迟监测' }).click()
     const dialog = page.getByRole('dialog')
-    await expect(dialog.getByRole('tab', { name: '7 天', exact: true })).toBeVisible()
     await expect(dialog.getByRole('tab', { name: '6 小时', exact: true })).toBeVisible()
     await expect(dialog.getByRole('tab', { name: '12 小时', exact: true })).toBeVisible()
-    await expect(dialog.getByRole('tab', { name: '15 天', exact: true })).toHaveCount(hours >= 360 ? 1 : 0)
-    await expect(dialog.getByRole('tab', { name: '30 天', exact: true })).toHaveCount(hours >= 720 ? 1 : 0)
+    await expect(dialog.getByRole('tab', { name: `${hours / 24} 天`, exact: true })).toBeVisible()
   })
 }

@@ -8,7 +8,7 @@ This is a personal fork of `sanrokamlan-prog/komari-theme-Glassmorphism`
 The three earth renderers (realistic / cobe / tiled), the meteor overlay
 (`src/components/EarthMeteorOverlay.vue`, `src/utils/earthMeteor.ts`) and the
 bundled country-boundary data (`src/assets/world-countries-110m.geojson`) are
-adapted from `schmidttt/komari-glassops` (MIT License), with local changes:
+adapted from `schmidttt/komari-glassops` (MIT License): the earth renderers, meteor overlay, node detail page, and load/ping charts, with local changes:
 the globe keeps this theme's original size and WebP earth textures, and the
 renderers emit `renderError` so this theme's tiled-map fallback still applies.
 

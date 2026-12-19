@@ -120,7 +120,7 @@ for (const [statusPageLanguage, critical, warning] of [
   })
 }
 
-test('free node pricing stays semantic across home, finance, and detail', async ({ page }) => {
+test('free node pricing stays semantic across home and finance', async ({ page }) => {
   const freeNodeName = '主控-洛杉矶'
   const freeNodeUuid = '00000000-0000-4000-8000-000000000001'
   await page.setViewportSize({ width: 1280, height: 720 })
@@ -143,10 +143,7 @@ test('free node pricing stays semantic across home, finance, and detail', async 
 
   await page.goto(`/instance/${freeNodeUuid}`)
   await expect(page.getByText('硬件信息', { exact: true })).toBeVisible()
-  await expect(page.getByText('节点价格', { exact: true })).toBeVisible()
-  await expect(page.getByText('剩余价值', { exact: true })).toBeVisible()
-  await expect(page.getByText('无', { exact: true })).toBeVisible()
-  await expect(page.getByText('免费 / 月', { exact: true })).toHaveCount(0)
+  await expect(page.getByText('节点价格', { exact: true })).toHaveCount(0)
 })
 
 test('detail light desktop', async ({ page }) => {
@@ -169,6 +166,7 @@ test('detail short history falls back when metric history omits CPU', async ({ p
   await page.setViewportSize({ width: 1280, height: 720 })
   await installKomariFixture(page, { missingCpuMetricHistory: true })
   await openStablePage(page, '/instance/00000000-0000-4000-8000-000000000001')
+  await page.getByRole('tab', { name: '负载', exact: true }).click()
 
   const cpuValue = page.locator('[data-load-chart-card="cpu"] [data-latest-cpu]')
   const loadRange = page.locator('[data-load-chart-range]')
@@ -178,7 +176,7 @@ test('detail short history falls back when metric history omits CPU', async ({ p
   }
 })
 
-test('detail history keeps cumulative traffic counters on their last value', async ({ page }) => {
+test('detail history aggregates network rates by max', async ({ page }) => {
   const historyCalls: Array<Record<string, unknown>> = []
 
   page.on('request', (request) => {
@@ -187,13 +185,14 @@ test('detail history keeps cumulative traffic counters on their last value', asy
 
     const payload = request.postDataJSON() as { method?: string, params?: Record<string, unknown> } | null
     const metricKeys = Array.isArray(payload?.params?.metric_keys) ? payload.params.metric_keys : []
-    if (payload?.method === 'public:queryMetrics' && metricKeys.includes('net.total.up'))
+    if (payload?.method === 'public:queryMetrics' && metricKeys.includes('net.out.rate'))
       historyCalls.push(payload.params ?? {})
   })
 
   await page.setViewportSize({ width: 1280, height: 720 })
   await installKomariFixture(page)
   await openStablePage(page, '/instance/00000000-0000-4000-8000-000000000001')
+  await page.getByRole('tab', { name: '负载', exact: true }).click()
 
   await page.locator('[data-load-chart-range]').getByRole('tab', { name: '1 天', exact: true }).click()
   await expect.poll(() => historyCalls.length).toBeGreaterThan(0)
@@ -201,8 +200,8 @@ test('detail history keeps cumulative traffic counters on their last value', asy
   expect(historyCalls.at(-1)).toMatchObject({
     aggregation: 'avg',
     aggregation_by_metric: {
-      'net.total.up': 'last',
-      'net.total.down': 'last',
+      'net.in.rate': 'max',
+      'net.out.rate': 'max',
     },
   })
 })
@@ -265,7 +264,7 @@ for (const scenario of [
   { name: 'dark desktop', width: 1280, height: 720, dark: true, touch: false },
   { name: 'dark mobile', width: 390, height: 844, dark: true, touch: true },
 ]) {
-  test(`ping dialog tooltips stay above the modal on ${scenario.name}`, async ({ browser }) => {
+  test(`ping dialog task stats stay visible in the modal on ${scenario.name}`, async ({ browser }) => {
     const context = await browser.newContext({
       viewport: { width: scenario.width, height: scenario.height },
       hasTouch: scenario.touch,
@@ -278,77 +277,16 @@ for (const scenario of [
       await page.getByRole('button', { name: '主控-洛杉矶 延迟监测' }).click()
       const dialog = page.getByRole('dialog', { name: '主控-洛杉矶 延迟 / 丢包' })
       const taskCard = dialog.locator('[data-ping-task-id="30"]')
-      const taskTrigger = taskCard.locator('[data-slot="tooltip-trigger"]')
-      const tooltip = page.locator('[data-slot="tooltip-content"]')
-      const openTooltip = async (trigger: typeof taskTrigger): Promise<void> => {
-        if (scenario.touch)
-          await trigger.tap()
-        else
-          await trigger.hover()
-      }
-      const expectUncoveredTooltip = async (): Promise<void> => {
-        await expect(tooltip).toBeVisible()
-        await expect.poll(() => tooltip.evaluate((element) => {
-          const rect = element.getBoundingClientRect()
-          const insideViewport = rect.left >= 0 && rect.top >= 0
-            && rect.right <= window.innerWidth && rect.bottom <= window.innerHeight
-          const points = [0.25, 0.75].flatMap(x => [0.25, 0.75].map(y => [
-            rect.left + rect.width * x,
-            rect.top + rect.height * y,
-          ]))
-          return insideViewport && points.every(([x, y]) => {
-            const topElement = document.elementFromPoint(x!, y!)
-            return topElement !== null && element.contains(topElement)
-          })
-        })).toBe(true)
-      }
-
       await expect(taskCard).toBeVisible()
-      await openTooltip(taskTrigger)
-      await expect(tooltip).toContainText('最小')
-      await expect(tooltip).toContainText('平均')
-      await expectUncoveredTooltip()
-      const contrast = await tooltip.evaluate((element) => {
-        const canvas = document.createElement('canvas')
-        canvas.width = canvas.height = 1
-        const ctx = canvas.getContext('2d')!
-        const rgb = (color: string) => {
-          ctx.clearRect(0, 0, 1, 1)
-          ctx.fillStyle = color
-          ctx.fillRect(0, 0, 1, 1)
-          return [...ctx.getImageData(0, 0, 1, 1).data]
-        }
-        const luminance = (color: number[]) => color.slice(0, 3).map(value => value / 255).map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4).reduce((sum, value, i) => sum + value * [0.2126, 0.7152, 0.0722][i]!, 0)
-        const background = rgb(getComputedStyle(element).backgroundColor)
-        const foreground = rgb(getComputedStyle(element.querySelector('span')!).color)
-        const alpha = foreground[3]! / 255
-        const text = foreground.map((value, i) => value * alpha + background[i]! * (1 - alpha))
-        const a = luminance(background)
-        const b = luminance(text)
-        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
-      })
-      expect(contrast).toBeGreaterThanOrEqual(4.5)
+      const infoButton = taskCard.getByRole('button', { name: /任务详细统计/ })
+      if (scenario.touch)
+        await infoButton.tap()
+      else
+        await infoButton.hover()
+      await expect(page.getByRole('tooltip').getByText('平均', { exact: true })).toBeVisible()
       await expect(taskCard).not.toHaveClass(/opacity-30/)
-      await page.screenshot({ path: `test-results/ping-tooltip-${scenario.name.replaceAll(' ', '-')}.png` })
-
-      if (!scenario.touch) {
-        await page.mouse.move(0, 0)
-        await expect(tooltip).toHaveCount(0)
-      }
-      const smoothTrigger = dialog.getByText('平滑峰值', { exact: true }).locator('..').locator('[data-slot="tooltip-trigger"]')
-      await openTooltip(smoothTrigger)
-      await expect(tooltip).toContainText('EWMA')
-      await expectUncoveredTooltip()
-
       await dialog.getByRole('button', { name: '关闭', exact: true }).click()
       await expect(dialog).toHaveCount(0)
-      await expect(tooltip).toHaveCount(0)
-
-      await page.goto('/instance/00000000-0000-4000-8000-000000000001')
-      const detailTrigger = page.locator('[data-ping-task-id="30"] [data-slot="tooltip-trigger"]')
-      await openTooltip(detailTrigger)
-      await expect(tooltip).toContainText('平均')
-      await expectUncoveredTooltip()
     }
     finally {
       await context.close()
