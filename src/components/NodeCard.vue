@@ -342,8 +342,8 @@ function hasFlag(): boolean {
               <span class="shrink-0 tabular-nums font-medium">{{ (props.node.cpu ?? 0).toFixed(1) }}%</span>
             </div>
             <ProgressThin :percentage="props.node.cpu ?? 0" :status="cpuStatus" :height="4" />
-            <div class="text-[11px] text-muted-foreground truncate">
-              {{ (props.node.load ?? 0).toFixed(2) }}, {{ (props.node.load5 ?? 0).toFixed(2) }}, {{ (props.node.load15 ?? 0).toFixed(2) }}
+            <div class="text-[11px] text-muted-foreground truncate tabular-nums" title="系统负载（1 / 5 / 15 分钟平均）">
+              负载 {{ (props.node.load ?? 0).toFixed(2) }} · {{ (props.node.load5 ?? 0).toFixed(2) }} · {{ (props.node.load15 ?? 0).toFixed(2) }}
             </div>
           </div>
 
@@ -446,11 +446,11 @@ function hasFlag(): boolean {
               </div>
             </template>
             <template v-else>
-              <div class="text-[11px] text-muted-foreground truncate">
-                {{ (props.node.load ?? 0).toFixed(2) }}
+              <div class="text-[11px] text-muted-foreground truncate tabular-nums" title="系统负载（1 分钟平均）">
+                负载 {{ (props.node.load ?? 0).toFixed(2) }}
               </div>
-              <div class="text-[11px] text-muted-foreground truncate">
-                {{ (props.node.load5 ?? 0).toFixed(2) }} / {{ (props.node.load15 ?? 0).toFixed(2) }}
+              <div class="text-[11px] text-muted-foreground truncate tabular-nums" title="系统负载（5 / 15 分钟平均）">
+                5分 {{ (props.node.load5 ?? 0).toFixed(2) }} · 15分 {{ (props.node.load15 ?? 0).toFixed(2) }}
               </div>
             </template>
           </div>

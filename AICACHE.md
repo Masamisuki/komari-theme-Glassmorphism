@@ -12,6 +12,10 @@
 
 ## 当前任务
 
+- 状态：in-progress，2026-12-20 个人 fork 节点卡 CPU 负载可读性，版本 3.5.15 -> 3.5.16。
+- 范围：节点卡 CPU 下方裸数字「0.07, 0.02, 0.00」改为「负载 0.07 · 0.02 · 0.00」并加悬停说明（1/5/15 分钟平均）；mini 布局同步标注。
+- 验证：待 lint / build / 视觉测试与推送后 Actions / Release 核对。
+
 - 状态：in-progress，2026-12-20 个人 fork 主题更新源修正，版本 3.5.14 -> 3.5.15。
 - 范围：komari-theme.json 的 url 由上游仓库改为 fork 仓库 Masamisuki/komari-theme-Glassmorphism，author 标注 Masamisuki (based on sanrokamlan)。Komari 后台「更新主题」按 manifest url 下载最新 release，此前会更新回上游原版；改后更新到 fork 的最新版。
 - 验证：待 lint / build 与推送后 Actions / Release 核对。
