@@ -6,12 +6,12 @@
  * 从而与节点卡片国旗保持一致（牺牲城市级精度）。
  */
 
-/** 内置回退链默认值，保持升级前的既有行为。 */
+/** 内置回退链默认值。ip.sb 对部分新分配网段的数据明显过时，只作最后回退。 */
 export const DEFAULT_IP_GEO_PROVIDER_URLS: readonly string[] = [
-  'https://api.ip.sb/geoip/{ip}',
   'https://ipinfo.io/{ip}/json',
   'https://ipwho.is/{ip}',
   'https://ipapi.co/{ip}/json/',
+  'https://api.ip.sb/geoip/{ip}',
 ]
 
 const PROVIDER_URL_SEPARATOR_REGEX = /[\s,;]+/

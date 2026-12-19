@@ -55,14 +55,14 @@ test('geo respects source priority and keeps two Japanese city names separate', 
   await page.route(/^https:\/\/(?:api\.ip\.sb|ipinfo\.io|ipwho\.is|ipapi\.co)\/.+/, async (route) => {
     const url = route.request().url()
     calls.push(url)
-    const osaka = url.includes('1.1.1.1') && url.includes('api.ip.sb')
-    await route.fulfill({ json: { latitude: osaka ? 34.69 : 35.68, longitude: osaka ? 135.5 : 139.76, city: osaka ? '大阪' : '東京', country_code: 'JP', loc: '35.68,139.76', country: 'JP' } })
+    const osaka = url.includes('1.1.1.1') && url.includes('ipinfo.io')
+    await route.fulfill({ json: { latitude: osaka ? 34.69 : 35.68, longitude: osaka ? 135.5 : 139.76, city: osaka ? '大阪' : '東京', country_code: 'JP', loc: osaka ? '34.69,135.5' : '35.68,139.76', country: 'JP' } })
   })
   await page.goto('/')
   await expect(page.locator('.legend-name').getByText('東京', { exact: true })).toBeVisible()
   await expect(page.locator('.legend-name').getByText('大阪', { exact: true })).toBeVisible()
   expect(calls).toHaveLength(2)
-  expect(calls.every(url => url.startsWith('https://api.ip.sb/'))).toBe(true)
+  expect(calls.every(url => url.startsWith('https://ipinfo.io/'))).toBe(true)
 })
 
 for (const action of ['change provider', 'revoke permission'] as const) {

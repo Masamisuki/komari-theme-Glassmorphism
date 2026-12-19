@@ -12,6 +12,11 @@
 
 ## 当前任务
 
+- 状态：in-progress，2026-12-19 个人 fork 地球 IP 查询默认顺序调整，版本 3.5.1 -> 3.5.2。
+- 原因：默认第一源 api.ip.sb 对部分新分配网段数据明显过时（香港 IP 返回拉脱维亚、新加坡 IP 返回德国），而 ipinfo.io / ipwho.is 均返回正确城市；主题按顺序取第一个成功结果，错误结果会直接落点。
+- 范围：默认回退链改为 ipinfo.io -> ipwho.is -> ipapi.co -> api.ip.sb（ip.sb 降为最后回退，不删除）；同步 komari-theme.json 设置默认值、ipGeoProviders 默认链、ipGeoHelper 内置解析器顺序与 geo 优先级测试。缓存键包含配置串，改顺序后旧错误缓存自动失效。注意：后台已保存过旧顺序的站点需在主题设置「地球 IP 查询地址」里手动改成新顺序，主题默认值不会覆盖已保存值。
+- 验证：本地 lint、build（zip 内 manifest 版本 3.5.2 与新默认顺序）与 geo 相关视觉测试 3/3 通过；推送后 Actions / Release 待核对。
+
 - 状态：in-progress，2026-12-19 个人 fork（Masamisuki/komari-theme-Glassmorphism）卡片样式移植与筛选栏修复，版本 3.5.0 -> 3.5.1。
 - 范围：M4 UI/UX only。节点卡片保留 CPU / 内存 / 硬盘 / 流量彩色图标；三网非曲线模式改为左延迟 / 右丢包双栏紧凑面板，每栏联通 / 电信 / 移动一行（彩色圆点 + 数值 + 细方柱），数据仍走既有 useThreeNetPing 一小时窗口统计与任务绑定，曲线模式不变；首页快捷控制栏不再 flex-1 拉伸整行，改为紧凑靠左排列。
 - 验证：本地 lint、i18n:check、build（zip 顶层 manifest / preview / dist）与完整 Playwright 视觉回归 79/79 通过（含新增三网双栏与快捷栏紧凑断言），截图快照在容差内无需更新；已推送 fork main（c8e5f3f）；fork 的 Actions 初始为禁用状态，已启用，本次提交用于触发工作流与 v3.5.1 Release。

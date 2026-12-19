@@ -8,7 +8,7 @@
     "zh-CN": "为 Komari 提供毛玻璃风格的监控面板，支持节点卡片、地图和性能图表。",
     "en": "A glass-style monitoring dashboard for Komari with node cards, maps and performance charts."
   },
-  "version": "3.5.1",
+  "version": "3.5.2",
   "author": "sanrokamlan",
   "url": "https://github.com/sanrokamlan-prog/komari-theme-Glassmorphism",
   "preview": "preview.png",
@@ -36,7 +36,7 @@
       { "key": "stopEarth", "name": { "zh-CN": "停止地球旋转", "en": "Stop automatic globe rotation" }, "type": "switch", "default": false, "help": { "zh-CN": "开启后地球默认不自动旋转，用户仍可手动拖拽查看", "en": "Keep the globe still by default. Visitors can still drag it to rotate it." } },
       { "key": "earthRenderer", "name": { "zh-CN": "地球样式", "en": "Map style" }, "type": "select", "default": "realistic", "options": "realistic,cobe,tiled", "help": { "zh-CN": "realistic=贴图，cobe=点阵，tiled=平铺地图。", "en": "Choose realistic for a textured globe, cobe for a dotted globe or tiled for a flat map." } },
       { "key": "hideEarth", "name": { "zh-CN": "隐藏地球", "en": "Hide globe" }, "type": "switch", "default": false, "help": { "zh-CN": "隐藏地球后仅显示总览卡片", "en": "Show only the overview cards in the dashboard header." } },
-      { "key": "ipGeoProviderUrls", "name": { "zh-CN": "地球 IP 查询地址", "en": "IP geolocation URLs" }, "type": "richtext", "default": "https://api.ip.sb/geoip/{ip}\nhttps://ipinfo.io/{ip}/json\nhttps://ipwho.is/{ip}\nhttps://ipapi.co/{ip}/json/", "help": { "zh-CN": "每行一个查询地址，按顺序回退；{ip} 会替换成节点 IP。可自行增删或换成自建接口（返回 latitude/longitude 或 lat/lng/loc 即可）。留空则地球直接采用后台下发的地区数据，与节点卡片国旗一致（不含城市级精度）。", "en": "Enter one URL per line. The globe tries each URL in order and replaces {ip} with the node’s IP address. You can use your own API if it returns latitude and longitude, lat and lng, or loc. Leave this blank to use the same region data as the flags on node cards, without city-level precision." } },
+      { "key": "ipGeoProviderUrls", "name": { "zh-CN": "地球 IP 查询地址", "en": "IP geolocation URLs" }, "type": "richtext", "default": "https://ipinfo.io/{ip}/json\nhttps://ipwho.is/{ip}\nhttps://ipapi.co/{ip}/json/\nhttps://api.ip.sb/geoip/{ip}", "help": { "zh-CN": "每行一个查询地址，按顺序回退；{ip} 会替换成节点 IP。可自行增删或换成自建接口（返回 latitude/longitude 或 lat/lng/loc 即可）。留空则地球直接采用后台下发的地区数据，与节点卡片国旗一致（不含城市级精度）。", "en": "Enter one URL per line. The globe tries each URL in order and replaces {ip} with the node’s IP address. You can use your own API if it returns latitude and longitude, lat and lng, or loc. Leave this blank to use the same region data as the flags on node cards, without city-level precision." } },
       { "key": "hideGeneralCard", "name": { "zh-CN": "隐藏头部", "en": "Hide dashboard header" }, "type": "switch", "default": false, "help": { "zh-CN": "隐藏地球和总览卡片", "en": "Hide both the globe and the overview cards." } },
       { "key": "visitorInfoEnabled", "name": { "zh-CN": "显示访客信息", "en": "Show visitor information" }, "type": "switch", "default": true, "help": { "zh-CN": "显示底部访客 IP 条和左下角访客详情卡片", "en": "Show the visitor’s IP address in the footer and a details card in the lower left corner." } },
       { "key": "glassColorPreset", "name": { "zh-CN": "毛玻璃配色方案", "en": "Glass color palette" }, "type": "select", "default": "Emerald", "options": "Emerald,Soft,High Contrast,Midnight,Custom", "help": { "zh-CN": "Emerald（翡翠）、Soft（柔和）、High Contrast（高对比）、Midnight（午夜）、Custom（自定义）。选择 Custom 后使用下方 JSON 中的颜色。", "en": "Choose a palette for cards and controls. Select Custom to use the colors in the JSON field below." } },

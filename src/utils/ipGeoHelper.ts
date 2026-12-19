@@ -1,7 +1,7 @@
 /**
  * 根据 IP 在线查询地理坐标与城市，用于地球的城市级定位。
  *
- * 多个 HTTPS 服务依次回退（默认 ip.sb → ipinfo.io → ipwho.is → ipapi.co，可在主题设置里改），
+ * 多个 HTTPS 服务依次回退（默认 ipinfo.io → ipwho.is → ipapi.co → ip.sb，可在主题设置里改），
  * 任一返回经纬度即采用；
  * 结果按 IP 缓存到 localStorage（带版本与过期时间），避免重复请求与频率限制。
  * 全部失败时写入短期负缓存，调用方应回落到国家级定位。
@@ -243,18 +243,18 @@ const fromIpwhois: Provider = async (ip) => {
 }
 
 const PROVIDERS: ProviderEntry[] = [
-  { id: 'ip.sb', lookup: fromIpSb },
   { id: 'ipinfo.io', lookup: fromIpinfo },
   { id: 'ipwho.is', lookup: fromIpwhois },
   { id: 'ipapi.co', lookup: fromIpapiCo },
+  { id: 'ip.sb', lookup: fromIpSb },
 ]
 
 /** URL 模板 → 内置解析器；自定义地址走通用解析。 */
 const BUILTIN_BY_URL = new Map<string, ProviderEntry>([
-  ['https://api.ip.sb/geoip/{ip}', PROVIDERS[0]!],
-  ['https://ipinfo.io/{ip}/json', PROVIDERS[1]!],
-  ['https://ipwho.is/{ip}', PROVIDERS[2]!],
-  ['https://ipapi.co/{ip}/json/', PROVIDERS[3]!],
+  ['https://ipinfo.io/{ip}/json', PROVIDERS[0]!],
+  ['https://ipwho.is/{ip}', PROVIDERS[1]!],
+  ['https://ipapi.co/{ip}/json/', PROVIDERS[2]!],
+  ['https://api.ip.sb/geoip/{ip}', PROVIDERS[3]!],
 ])
 
 /**
