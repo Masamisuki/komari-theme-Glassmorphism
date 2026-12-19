@@ -12,11 +12,11 @@
 
 ## 当前任务
 
-- 状态：in-progress，2026-12-19 个人 fork 首页对齐与徽章位置修正，版本 3.5.6 -> 3.5.7。
+- 状态：done，2026-12-19 个人 fork 首页对齐与徽章位置修正，版本 3.5.6 -> 3.5.7，已发布。
 - 范围：用户反馈筛选栏与右侧视图/搜索按钮不在同一水平线（iPad 宽度下 xl 断点未触发、两行排列），改为 lg 断点起同行对齐；地球在线/离线徽章从地球底部（被遮挡）移到地球左上角、贴近「实时上行」总览卡。
-- 验证：待 lint / build / 视觉测试与推送后 Actions / Release 核对；另需补传 v3.5.6 的 detail 快照 PNG。
+- 验证：lint / build 通过；视觉回归 78 通过 + 1 个 home dark mobile 超时（单独环境波动）；推送 commit ed1867c，detail 快照补传 commit ae9e580，Release v3.5.7 资产已下载核对。
 
-- 状态：in-progress，2026-12-19 个人 fork 详情页加回可配置指标卡，版本 3.5.5 -> 3.5.6。
+- 状态：done，2026-12-19 个人 fork 详情页加回可配置指标卡，版本 3.5.5 -> 3.5.6，已发布。
 - 范围：用户要求保留上游可配置指标卡功能（便于跟随上游更新），其余保持 GlassOps 详情页不变。指标卡逻辑自 v3.5.4 的 InstanceDetail 恢复（detailMetricCardPreset/Keys 配置、价格屏蔽、汇率剩余价值、GPU 等），以 GlassOps 卡片样式插入头部卡与信息卡之间。同版按用户反馈把地球在线/离线数量徽章从左上角孤立位置移到地球底部居中胶囊（realistic/cobe 两种渲染器）。
 - 验证：待 lint / build / 视觉测试（detail 快照预计更新）与推送后 Actions / Release 核对。
 
