@@ -218,8 +218,9 @@ test('non-sparkline three-net uses compact latency/loss panels and quick control
     await expect(first.getByText(carrier, { exact: true })).toHaveCount(2)
   const taskRows = first.locator('[data-three-net-task]')
   await expect(taskRows).toHaveCount(3)
-  await expect(taskRows.nth(0)).toHaveAttribute('data-three-net-task', '10')
-  await expect(taskRows.nth(1)).toHaveAttribute('data-three-net-task', '20')
+  // Rows follow the configured task order (20,10,30), not carrier rank.
+  await expect(taskRows.nth(0)).toHaveAttribute('data-three-net-task', '20')
+  await expect(taskRows.nth(1)).toHaveAttribute('data-three-net-task', '10')
   await expect(taskRows.nth(2)).toHaveAttribute('data-three-net-task', '30')
 
   const quickControls = page.locator('.home-quick-controls')

@@ -12,6 +12,10 @@
 
 ## 当前任务
 
+- 状态：in-progress，2026-12-20 个人 fork 三网面板顺序修正，版本 3.5.13 -> 3.5.14。
+- 范围：三网延迟/丢包面板不再按联通/电信/移动固定排序，改为用户在 Ping 任务配置中勾选的顺序；运营商仅决定圆点颜色。
+- 验证：待 lint / build / 视觉测试与推送后 Actions / Release 核对。
+
 - 状态：in-progress，2026-12-20 个人 fork 地球性能与纹理降级修复，版本 3.5.12 -> 3.5.13。
 - 范围：realistic syncSolarLighting 的 DOM 写入节流到 120ms（shader uniform 仍逐帧）；cobe 初始离屏不启动 RAF、完全静止时跳过轨道样式重建；流星层响应式状态仅变化时写入；realistic 纹理加载失败 emit renderError 降级平铺地图，onGlobeReady 15 秒超时同样降级。无视觉变化。
 - 验证：待 lint / build / 视觉测试与推送后 Actions / Release 核对。

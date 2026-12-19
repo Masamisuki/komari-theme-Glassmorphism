@@ -59,6 +59,7 @@ const CARRIERS = [
   { rank: 2, pattern: /移动|mobile/i, labelKey: 'ping.mobile', dotClass: 'bg-emerald-500' },
   { rank: 3, pattern: /教育|cernet/i, labelKey: 'ping.cernet', dotClass: 'bg-violet-500' },
 ] as const
+// Keep the user's configured task order; carrier only decides dot color.
 const panelRows = computed(() => rows.value
   .map((item) => {
     const carrier = CARRIERS.find(c => c.pattern.test(`${item.name} ${item.label}`))
@@ -68,8 +69,7 @@ const panelRows = computed(() => rows.value
       carrierLabel: item.label || (carrier ? t(carrier.labelKey) : item.name),
       carrierDotClass: carrier?.dotClass ?? item.dotClass,
     }
-  })
-  .sort((a, b) => a.carrierRank - b.carrierRank))
+  }))
 const panelClass = computed(() => {
   const count = Math.max(1, Math.min(panelRows.value.length, 3))
   const heights: Record<typeof app.nodeCardSize, string[]> = {
