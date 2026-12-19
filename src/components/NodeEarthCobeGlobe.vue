@@ -929,7 +929,7 @@ function onPointerUp(e: PointerEvent) {
 
     <div
       v-if="totalServers > 0"
-      class="earth-status-badge absolute bottom-1 left-1/2 -translate-x-1/2 flex items-center gap-2.5 rounded-full bg-background/85 px-3 py-1.5 text-xs font-semibold text-muted-foreground shadow-md ring-1 ring-border/60 pointer-events-none"
+      class="earth-status-badge absolute -left-2 top-1 flex items-center gap-2.5 rounded-full bg-background/85 px-3 py-1.5 text-xs font-semibold text-muted-foreground shadow-md ring-1 ring-border/60 pointer-events-none"
     >
       <div v-if="onlineServers > 0" class="flex items-center gap-1">
         <span class="inline-block size-2 rounded-full bg-green-600 animate-pulse" />
