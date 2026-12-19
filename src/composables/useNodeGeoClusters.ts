@@ -20,6 +20,11 @@ export interface RegionCluster {
   org?: string
   servers: number
   onlineServers: number
+  nodes: Array<{
+    uuid: string
+    name: string
+    online: boolean
+  }>
 }
 
 interface ClusterSummary {
@@ -76,7 +81,7 @@ export function useNodeGeoClusters(options: UseNodeGeoClustersOptions = {}) {
 
       let cluster = clustersById.get(info.id)
       if (!cluster) {
-        cluster = { id: info.id, code: info.code, coord: info.coord, label: info.label, asn: info.asn, org: info.org, servers: 0, onlineServers: 0 }
+        cluster = { id: info.id, code: info.code, coord: info.coord, label: info.label, asn: info.asn, org: info.org, servers: 0, onlineServers: 0, nodes: [] }
         clustersById.set(info.id, cluster)
       }
       if (!cluster.asn && info.asn)
@@ -84,6 +89,7 @@ export function useNodeGeoClusters(options: UseNodeGeoClustersOptions = {}) {
       if (!cluster.org && info.org)
         cluster.org = info.org
       cluster.servers += 1
+      cluster.nodes.push({ uuid: node.uuid, name: node.name, online: node.online })
 
       if (node.online)
         cluster.onlineServers += 1

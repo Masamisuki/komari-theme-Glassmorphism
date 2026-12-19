@@ -404,6 +404,7 @@ export async function installKomariFixture(page: Page, options: VisualFixtureOpt
     hideAdminEntryWhenLoggedOut: false,
     hidePriceWhenLoggedOut: false,
     disablePageAnimation: true,
+    backgroundEnabled: false,
     homeQuickControlsEnabled: true,
     homeQuickControlPreset: '完整',
     homeToolsEnabled: true,
@@ -431,13 +432,17 @@ export async function installKomariFixture(page: Page, options: VisualFixtureOpt
       sessionStorage.clear()
     }
     const NativeDate = Date
+    const fixedTimestamp = new NativeDate(fixedNow).getTime()
+    const monotonicStart = performance.now()
     class FixedDate extends NativeDate {
       constructor(...args: ConstructorParameters<typeof Date>) {
         super(args.length ? args[0] : fixedNow)
       }
 
       static now() {
-        return new NativeDate(fixedNow).getTime()
+        // Keep Date.now() monotonic (anchored at the fixed time) so
+        // debounce-based renderers such as globe.gl/kapsule still digest.
+        return fixedTimestamp + (performance.now() - monotonicStart)
       }
     }
     window.Date = FixedDate as DateConstructor

@@ -65,7 +65,7 @@
     },
     "earthRenderer": {
       "name": "地球样式",
-      "help": "realistic=贴图，cobe=点阵，tiled=平铺地图。"
+      "help": "realistic=实时昼夜、城市灯光、透明大气层与舒缓节点光轨（默认）；cobe=冰青数字点阵、经纬网、环形轨道与星芒；tiled=本地单色国家分区地图，含主要版块标注与多节点汇总。"
     },
     "hideEarth": {
       "name": "隐藏地球",

@@ -12,6 +12,11 @@
 
 ## 当前任务
 
+- 状态：in-progress，2026-12-19 个人 fork 移植 GlassOps 三套地球样式，版本 3.5.2 -> 3.5.3。
+- 范围：从 schmidttt/komari-glassops（MIT，基于本主题）移植 realistic（实时昼夜/城市灯光/透明大气层/节点光轨）、cobe（冰青点阵/经纬网/环形轨道/星芒）、tiled（本地单色国家分区地图）三套渲染器及 EarthMeteorOverlay、earthMeteor 工具、world-countries-110m.geojson 国家边界数据，替换现有三套。用户明确要求地球保持现有尺寸（max-w-md 28rem，不用 GlassOps 最大 49rem 的大地球）；贴图保留本主题 webp；保留 NodeEarthGlobe 的能力检测与 renderError 降级到 tiled（两个 WebGL 渲染器新增 emit）；节点定位数据与 IP 查询顺序不变；新增 NOTICE.md 出处说明；地球样式设置文案同步更新。
+- 追加：自定义背景默认开启，亮/暗背景地址默认 https://t.alcy.cc/ycy（manifest 默认值 + store 回退，地址留空也回退到该地址；后台已保存的关闭开关仍优先）。视觉 fixture 显式关闭背景以保持截图确定性。
+- 验证：本地 lint / i18n / build 通过；完整视觉回归首轮 75 通过、4 失败（tiled 快照更新、geo 图例定位适配、cobe context-lost 降级补齐、accessible 截图超时重跑通过），修复后待全量复跑与推送后 Actions / Release 核对。
+
 - 状态：in-progress，2026-12-19 个人 fork 地球 IP 查询默认顺序调整，版本 3.5.1 -> 3.5.2。
 - 原因：默认第一源 api.ip.sb 对部分新分配网段数据明显过时（香港 IP 返回拉脱维亚、新加坡 IP 返回德国），而 ipinfo.io / ipwho.is 均返回正确城市；主题按顺序取第一个成功结果，错误结果会直接落点。
 - 范围：默认回退链改为 ipinfo.io -> ipwho.is -> ipapi.co -> api.ip.sb（ip.sb 降为最后回退，不删除）；同步 komari-theme.json 设置默认值、ipGeoProviders 默认链、ipGeoHelper 内置解析器顺序与 geo 优先级测试。缓存键包含配置串，改顺序后旧错误缓存自动失效。注意：后台已保存过旧顺序的站点需在主题设置「地球 IP 查询地址」里手动改成新顺序，主题默认值不会覆盖已保存值。

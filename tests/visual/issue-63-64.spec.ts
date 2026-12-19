@@ -59,8 +59,8 @@ test('geo respects source priority and keeps two Japanese city names separate', 
     await route.fulfill({ json: { latitude: osaka ? 34.69 : 35.68, longitude: osaka ? 135.5 : 139.76, city: osaka ? '大阪' : '東京', country_code: 'JP', loc: osaka ? '34.69,135.5' : '35.68,139.76', country: 'JP' } })
   })
   await page.goto('/')
-  await expect(page.locator('.legend-name').getByText('東京', { exact: true })).toBeVisible()
-  await expect(page.locator('.legend-name').getByText('大阪', { exact: true })).toBeVisible()
+  await expect(page.locator('.map-region-list').getByText('東京', { exact: true })).toBeVisible()
+  await expect(page.locator('.map-region-list').getByText('大阪', { exact: true })).toBeVisible()
   expect(calls).toHaveLength(2)
   expect(calls.every(url => url.startsWith('https://ipinfo.io/'))).toBe(true)
 })
@@ -97,20 +97,20 @@ for (const action of ['change provider', 'revoke permission'] as const) {
     await expect.poll(() => started).toBe(true)
     await updateGeoState(page, action === 'change provider' ? { urls: 'https://geo-b.example/{ip}' } : { guest: true })
     if (action === 'change provider')
-      await expect(page.locator('.legend-name').getByText('大阪', { exact: true })).toBeVisible()
+      await expect(page.locator('.map-region-list').getByText('大阪', { exact: true })).toBeVisible()
     releaseOld()
     await finished
     await expect.poll(() => page.evaluate(() => Object.values(localStorage).some(value => value.includes('東京')))).toBe(true)
-    await expect(page.locator('.legend-name').getByText('東京', { exact: true })).toHaveCount(0)
+    await expect(page.locator('.map-region-list').getByText('東京', { exact: true })).toHaveCount(0)
     if (action === 'change provider') {
-      await expect(page.locator('.legend-name').getByText('大阪', { exact: true })).toBeVisible()
+      await expect(page.locator('.map-region-list').getByText('大阪', { exact: true })).toBeVisible()
       // Both providers have a valid cached answer for the same IP; switching
       // back must select the matching answer without another external request.
       await updateGeoState(page, { urls: 'https://geo-a.example/{ip}' })
-      await expect(page.locator('.legend-name').getByText('東京', { exact: true })).toBeVisible()
+      await expect(page.locator('.map-region-list').getByText('東京', { exact: true })).toBeVisible()
       expect(freshCalls).toBe(1)
       await updateGeoState(page, { urls: '' })
-      await expect(page.locator('.legend-name').getByText('東京', { exact: true })).toHaveCount(0)
+      await expect(page.locator('.map-region-list').getByText('東京', { exact: true })).toHaveCount(0)
     }
   })
 }

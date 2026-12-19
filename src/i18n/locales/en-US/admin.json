@@ -65,7 +65,7 @@
     },
     "earthRenderer": {
       "name": "Map style",
-      "help": "Choose realistic for a textured globe, cobe for a dotted globe or tiled for a flat map."
+      "help": "realistic = real-time day/night, city lights, transparent atmosphere and gentle node light trails (default); cobe = ice-cyan digital dot matrix with graticule, orbital rings and starbursts; tiled = local monochrome country-partition map with region labels and multi-node summaries."
     },
     "hideEarth": {
       "name": "Hide globe",

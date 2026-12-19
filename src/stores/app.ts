@@ -1066,7 +1066,7 @@ const useAppStore = defineStore('app', () => {
   const disablePageAnimation = computed<boolean>(() => readBooleanSetting(themeSettings.value, 'disablePageAnimation', false))
 
   // 计算属性：自定义背景配置
-  const backgroundEnabled = computed<boolean>(() => readBooleanSetting(themeSettings.value, 'backgroundEnabled', false))
+  const backgroundEnabled = computed<boolean>(() => readBooleanSetting(themeSettings.value, 'backgroundEnabled', true))
 
   const backgroundType = computed<'image' | 'video'>(() => {
     const settings = themeSettings.value
@@ -1080,11 +1080,11 @@ const useAppStore = defineStore('app', () => {
   })
 
   const lightBackgroundUrl = computed<string>(() => {
-    return resolveBackgroundSource(themeSettings.value.lightBackgroundUrl)
+    return resolveBackgroundSource(themeSettings.value.lightBackgroundUrl || 'https://t.alcy.cc/ycy')
   })
 
   const darkBackgroundUrl = computed<string>(() => {
-    return resolveBackgroundSource(themeSettings.value.darkBackgroundUrl)
+    return resolveBackgroundSource(themeSettings.value.darkBackgroundUrl || 'https://t.alcy.cc/ycy')
   })
 
   const backgroundBlur = computed<number>(() => readNumberSetting(themeSettings.value, 'backgroundBlur', 0, 0, Number.MAX_SAFE_INTEGER))

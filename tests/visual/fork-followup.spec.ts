@@ -67,7 +67,7 @@ for (const loggedIn of [false, true]) {
       await expect.poll(() => calls.length).toBe(5)
       expect(calls.slice(0, 4).every(url => url.includes('8.8.8.8'))).toBe(true)
       expect(calls[4]).toContain('2606:4700::1111')
-      await expect(page.locator('.legend-name').filter({ hasText: '东京' })).toBeVisible()
+      await expect(page.locator('.map-region-list').filter({ hasText: '东京' })).toBeVisible()
       const cache = await page.evaluate(() => Object.entries(localStorage).filter(([key]) => key.includes(':ipgeo:')))
       expect(cache.find(([key]) => key.endsWith(':8.8.8.8'))?.[1]).toContain('"negative":true')
       expect(cache.find(([key]) => key.endsWith(':2606:4700::1111'))?.[1]).toContain('35.68')
