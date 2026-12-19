@@ -17,7 +17,8 @@ import { useAppStore } from '@/stores/app'
 import { ACCESSIBLE_LINE_TYPES, getChartSeriesPalette } from '@/utils/chartPalette'
 import { formatUtcMetricBucketDate, resolveMetricAggregationInfo } from '@/utils/metricAggregation'
 import { isPingMetric, normalizeMetricSeriesList, orderPingTasksByBackend, PING_LATENCY_METRIC, PING_LOSS_METRIC, pingTaskId, pingTaskName } from '@/utils/metricSeries'
-import { cutPeakValues, interpolateNullsLinear } from '@/utils/recordHelper'
+import { smoothPingChartDisplayRows } from '@/utils/pingChartSmoothing'
+import { interpolateNullsLinear } from '@/utils/recordHelper'
 import '@/utils/echarts' // 共享 ECharts 配置
 
 const props = defineProps<{
@@ -640,7 +641,9 @@ const chartData = computed(() => {
     return []
 
   if (cutPeak.value) {
-    data = cutPeakValues(data, selectedKeys)
+    // EWMA smoothing that never fills missing samples: long loss/offline
+    // gaps stay visible instead of becoming flat fake latency.
+    data = smoothPingChartDisplayRows(data, selectedTaskIds.value)
   }
 
   if (connectBreaks.value && selectedKeys.length > 0 && data.length > 0) {

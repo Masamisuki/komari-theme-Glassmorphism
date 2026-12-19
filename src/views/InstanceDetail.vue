@@ -418,7 +418,7 @@ watch(data, () => {
             <span class="shrink-0">{{ data.arch || '-' }}</span>
           </div>
         </div>
-        <div v-if="ipSupport.length || customTags.length" class="flex max-w-full flex-wrap justify-end gap-1">
+        <div v-if="ipSupport.length || (appStore.nodeTagsVisible && customTags.length)" class="flex max-w-full flex-wrap justify-end gap-1">
           <Badge
             v-for="protocol in ipSupport"
             :key="protocol"
@@ -428,7 +428,7 @@ watch(data, () => {
             {{ protocol }}
           </Badge>
           <Badge
-            v-for="tag in customTags"
+            v-for="tag in (appStore.nodeTagsVisible ? customTags : [])"
             :key="tag"
             variant="outline"
             class="rounded-md border-white/10 px-1.5 py-0 text-[10px] text-muted-foreground"

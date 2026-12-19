@@ -12,6 +12,10 @@
 
 ## 当前任务
 
+- 状态：in-progress，2026-12-19 个人 fork 代码审查安全/隐私/数据准确性修复，版本 3.5.10 -> 3.5.11。
+- 范围：LoadChart GPU 设备名与 seriesName tooltip 转义；详情页自定义标签受 nodeTagsVisible 控制；LoadChart 后端已降采样 metric 历史直通不再二次抽稀，请求加 sequence/uuid 竞态守卫与实时轮询 in-flight 守卫；Ping 削峰改用不填断点的 smoothPingChartDisplayRows；三网面板标签保留任务原名（地区/版本信息）。
+- 验证：待 lint / type-check / build / 视觉测试与推送后 Actions / Release 核对。
+
 - 状态：in-progress，2026-12-19 个人 fork 地球本体上移对齐卡片顶部，版本 3.5.9 -> 3.5.10。
 - 范围：用户截图显示徽章已与总览卡顶部齐平，但地球本体顶部仍低于卡片。徽章位置不动，realistic 地球 host 与光晕、cobe stage 在 md 起上移 28px，使地球顶部与「实时上行」卡片顶部平行。
 - 验证：待 lint / build / 视觉测试与推送后 Actions / Release 核对。

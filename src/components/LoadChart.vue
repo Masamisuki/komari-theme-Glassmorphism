@@ -25,6 +25,7 @@ import { getChartSeriesPalette, getLoadChartPalette } from '@/utils/chartPalette
 import { formatBytes, formatBytesSplit } from '@/utils/helper'
 import { formatUtcMetricBucketDate, resolveMetricAggregationInfo } from '@/utils/metricAggregation'
 import { comparePingTaskOrder, createPingTaskOrderMap, metricTags, normalizeMetricSeriesList } from '@/utils/metricSeries'
+import { escapePingTooltip } from '@/utils/pingChartPresentation'
 import { fillMissingTimePoints } from '@/utils/recordHelper'
 import { getSharedRpc } from '@/utils/rpc'
 import '@/utils/echarts' // 共享 ECharts 配置
@@ -633,7 +634,12 @@ async function refreshRealtimeMetricSeries(force = false): Promise<void> {
   }
 }
 
+let fetchSequence = 0
+let fetchInFlight = false
+
 async function fetchRecentData() {
+  const sequence = ++fetchSequence
+  const requestedUuid = props.uuid
   if (!props.uuid)
     return
 
@@ -647,23 +653,31 @@ async function fetchRecentData() {
   error.value = null
 
   try {
-    const result = await rpc.getNodeRecentStatus(props.uuid)
+    const result = await rpc.getNodeRecentStatus(requestedUuid)
+    if (sequence !== fetchSequence || props.uuid !== requestedUuid)
+      return
     const records = result?.records || []
     records.sort((a, b) => dayjs(a.time).valueOf() - dayjs(b.time).valueOf())
     const maxLength = 150
     remoteData.value = records.slice(-maxLength)
   }
   catch (err) {
+    if (sequence !== fetchSequence)
+      return
     error.value = err instanceof Error ? err.message : '获取数据失败'
     remoteData.value = []
   }
   finally {
-    loading.value = false
-    isInitialLoad.value = false
+    if (sequence === fetchSequence) {
+      loading.value = false
+      isInitialLoad.value = false
+    }
   }
 }
 
 async function fetchHistoryData() {
+  const sequence = ++fetchSequence
+  const requestedUuid = props.uuid
   if (!props.uuid)
     return
 
@@ -686,6 +700,8 @@ async function fetchHistoryData() {
 
   try {
     const metricHistory = await loadMetricHistoryRecords(metricParams).catch(() => null)
+    if (sequence !== fetchSequence || props.uuid !== requestedUuid)
+      return
     const hasCpuHistory = metricHistory?.records.some(record => record.cpu !== null && Number.isFinite(record.cpu)) ?? false
     if (metricHistory && hasCpuHistory) {
       metricData.value = metricHistory.records
@@ -695,26 +711,40 @@ async function fetchHistoryData() {
     else {
       metricData.value = null
       rawMetricSeries.value = metricHistory?.series ?? []
-      remoteData.value = await loadNodeLoadRecords(props.uuid, hours, LOAD_RECORD_MAX_COUNT)
+      const records = await loadNodeLoadRecords(requestedUuid, hours, LOAD_RECORD_MAX_COUNT)
+      if (sequence !== fetchSequence || props.uuid !== requestedUuid)
+        return
+      remoteData.value = records
     }
   }
   catch (err) {
+    if (sequence !== fetchSequence)
+      return
     error.value = err instanceof Error ? err.message : '获取数据失败'
     remoteData.value = []
     metricData.value = null
     rawMetricSeries.value = []
   }
   finally {
-    loading.value = false
+    if (sequence === fetchSequence)
+      loading.value = false
   }
 }
 
 async function fetchData() {
-  if (isRealtime.value) {
-    await fetchRecentData()
+  if (fetchInFlight && isRealtime.value)
+    return
+  fetchInFlight = true
+  try {
+    if (isRealtime.value) {
+      await fetchRecentData()
+    }
+    else {
+      await fetchHistoryData()
+    }
   }
-  else {
-    await fetchHistoryData()
+  finally {
+    fetchInFlight = false
   }
 }
 
@@ -728,6 +758,11 @@ const chartData = computed(() => {
   if (isRealtime.value) {
     return data
   }
+
+  // Backend metric history is already downsampled; re-gridding it here
+  // would flatten peaks and duplicate daily buckets into plateaus.
+  if (metricData.value)
+    return data
 
   const hours = effectiveHistoryHours.value
   const minute = 60
@@ -1164,7 +1199,7 @@ const diskChartOption = computed(() => ({
       for (const item of p) {
         const colorDot = `<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${item.color};margin-right:8px;flex-shrink:0"></span>`
         const text = item.seriesName === '磁盘总量' ? formatBytes(diskTotal) : `${formatBytes(diskUsed)} (${diskPercent}%)`
-        html += `<div style="display:flex;align-items:center">${colorDot}<span>${item.seriesName}</span><span style="margin-left:auto;font-weight:600;margin-left:16px">${text}</span></div>`
+        html += `<div style="display:flex;align-items:center">${colorDot}<span>${escapePingTooltip(item.seriesName)}</span><span style="margin-left:auto;font-weight:600;margin-left:16px">${text}</span></div>`
       }
       html += '</div>'
       return html
@@ -1326,7 +1361,7 @@ const gpuChartOption = computed(() => ({
 
       for (const item of p) {
         const colorDot = `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${item.color};margin-right:8px;flex-shrink:0"></span>`
-        html += `<div style="display:flex;align-items:center">${colorDot}<span>${item.seriesName}</span><span style="margin-left:auto;font-weight:600;margin-left:16px">${item.value?.toFixed(1) ?? '-'}%</span></div>`
+        html += `<div style="display:flex;align-items:center">${colorDot}<span>${escapePingTooltip(item.seriesName)}</span><span style="margin-left:auto;font-weight:600;margin-left:16px">${item.value?.toFixed(1) ?? '-'}%</span></div>`
       }
 
       if (record.gpu_detailed) {
@@ -1336,7 +1371,7 @@ const gpuChartOption = computed(() => ({
           const usage = detail.usage == null ? '-' : `${detail.usage.toFixed(1)}%`
           const memory = detail.memory == null ? '-' : `${detail.memory.toFixed(1)}%`
           const temp = detail.temperature == null ? '' : ` · ${Math.round(detail.temperature)}℃`
-          html += `<div style="display:flex;align-items:center;gap:8px;color:${chartThemeColors.value.textSecondary}"><span>${name}</span><span style="margin-left:auto">${usage} / ${memory}${temp}</span></div>`
+          html += `<div style="display:flex;align-items:center;gap:8px;color:${chartThemeColors.value.textSecondary}"><span>${escapePingTooltip(name)}</span><span style="margin-left:auto">${usage} / ${memory}${temp}</span></div>`
         }
         html += '</div>'
       }
@@ -1440,7 +1475,7 @@ const connectionsChartOption = computed(() => ({
       for (const item of p) {
         const colorDot = `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${item.color};margin-right:8px;flex-shrink:0"></span>`
         const displayValue = item.value != null ? Math.round(item.value) : '-'
-        html += `<div style="display:flex;align-items:center">${colorDot}<span>${item.seriesName}</span><span style="margin-left:auto;font-weight:600;margin-left:16px">${displayValue}</span></div>`
+        html += `<div style="display:flex;align-items:center">${colorDot}<span>${escapePingTooltip(item.seriesName)}</span><span style="margin-left:auto;font-weight:600;margin-left:16px">${displayValue}</span></div>`
       }
       html += '</div>'
       return html

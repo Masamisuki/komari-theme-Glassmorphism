@@ -65,7 +65,7 @@ const panelRows = computed(() => rows.value
     return {
       ...item,
       carrierRank: carrier?.rank ?? 4,
-      carrierLabel: carrier ? t(carrier.labelKey) : item.label,
+      carrierLabel: item.label || (carrier ? t(carrier.labelKey) : item.name),
       carrierDotClass: carrier?.dotClass ?? item.dotClass,
     }
   })
