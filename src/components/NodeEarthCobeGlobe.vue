@@ -774,7 +774,7 @@ function onPointerUp(e: PointerEvent) {
 </script>
 
 <template>
-  <div ref="containerRef" class="cobe-earth-shell relative aspect-square w-full max-w-md mx-auto translate-y-1 md:translate-y-0">
+  <div ref="containerRef" class="cobe-earth-shell relative aspect-square w-full max-w-md mx-auto translate-y-1 md:-translate-y-8">
     <div
       ref="stageRef"
       class="cobe-globe-stage absolute inset-0"
