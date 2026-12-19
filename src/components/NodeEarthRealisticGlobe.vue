@@ -894,18 +894,22 @@ watch(shouldRender, (visible) => {
 
 <template>
   <div ref="containerRef" class="realistic-earth-shell relative z-0 aspect-square w-full max-w-md mx-auto translate-y-1 md:translate-y-0 overflow-visible pointer-events-none">
-    <div
-      ref="globeHostRef"
-      class="earth-globe-host absolute inset-0 z-10 md:-translate-y-7 w-full h-full select-none touch-auto pointer-events-auto cursor-grab active:cursor-grabbing"
-    />
+    <!-- Globe body, halo and meteors share one translated layer so their
+         coordinate systems stay aligned; the badge stays on the shell. -->
+    <div class="earth-body-layer absolute inset-0 md:-translate-y-7">
+      <div
+        ref="globeHostRef"
+        class="earth-globe-host absolute inset-0 z-10 w-full h-full select-none touch-auto pointer-events-auto cursor-grab active:cursor-grabbing"
+      />
 
-    <EarthMeteorOverlay
-      :active="shouldRender"
-      :is-dark="appStore.isDark"
-      :reduced-motion="appStore.disablePageAnimation"
-      :get-targets="getMeteorTargets"
-      :get-occluder="getMeteorOccluder"
-    />
+      <EarthMeteorOverlay
+        :active="shouldRender"
+        :is-dark="appStore.isDark"
+        :reduced-motion="appStore.disablePageAnimation"
+        :get-targets="getMeteorTargets"
+        :get-occluder="getMeteorOccluder"
+      />
+    </div>
 
     <div
       v-if="totalServers > 0"
@@ -932,10 +936,10 @@ watch(shouldRender, (visible) => {
   transition: transform 420ms ease;
 }
 
-.realistic-earth-shell::after {
+.earth-body-layer::after {
   position: absolute;
   z-index: 17;
-  top: calc(50% - 1.75rem);
+  top: 50%;
   left: 50%;
   width: var(--earth-halo-diameter, 108%);
   height: var(--earth-halo-diameter, 108%);
@@ -971,7 +975,7 @@ watch(shouldRender, (visible) => {
   transition: opacity 420ms ease;
 }
 
-:global(.dark .realistic-earth-shell::after) {
+:global(.dark .earth-body-layer::after) {
   opacity: 1;
 }
 

@@ -8,7 +8,7 @@
     "zh-CN": "为 Komari 提供毛玻璃风格的监控面板，支持节点卡片、地图和性能图表。",
     "en": "A glass-style monitoring dashboard for Komari with node cards, maps and performance charts."
   },
-  "version": "3.5.11",
+  "version": "3.5.12",
   "author": "sanrokamlan",
   "url": "https://github.com/sanrokamlan-prog/komari-theme-Glassmorphism",
   "preview": "preview.png",
@@ -76,7 +76,6 @@
       { "key": "diskPredictionThresholdDays", "name": { "zh-CN": "磁盘预测预警天数", "en": "Disk space warning (days)" }, "type": "number", "default": 30, "help": { "zh-CN": "预计剩余天数小于等于该值时在节点卡片和详情负载图中显示提示（1-3650）", "en": "Warn on node cards and detail charts when the estimated time until the disk fills up is at or below this many days (1–3650)." } },
 
       { "name": { "zh-CN": "06 · 节点详情概览卡片", "en": "06 · Node detail cards" }, "type": "title" },
-      { "key": "nodeDetailSectionTabsEnabled", "name": { "zh-CN": "详情页分区标签页", "en": "Use tabs on node detail pages" }, "type": "switch", "default": false, "help": { "zh-CN": "默认关闭，保持节点详情页纵向连续展示；开启后按概览、负载、延迟分区显示。", "en": "Split the overview, load and latency sections into tabs. By default, all three sections appear on one continuous page." } },
       { "key": "detailMetricCardPreset", "name": { "zh-CN": "详情概览卡片方案", "en": "Node detail card preset" }, "type": "select", "default": "Finance", "options": "Finance,Status,Resources,Network,GPU,Combined,Custom", "help": { "zh-CN": "Finance（财务）、Status（状态）、Network（网络）和 GPU 各 8 张，Resources（资源）12 张，Combined（综合）16 张。Custom（自定义）使用下方字段。宽屏每行 4 张，中屏 3 张，手机 2 张。", "en": "Finance, Status, Network and GPU each include 8 cards. Resources includes 12 and Combined includes 16. Select Custom to use the keys below. Each row fits four cards on wide screens, three on medium screens and two on phones." } },
       { "key": "detailMetricCardKeys", "name": { "zh-CN": "自定义详情卡片 keys", "en": "Custom node detail card keys" }, "type": "richtext", "default": "nodePrice\nmonthlyCost\nremainingTime\nremainingValue\ntotalTraffic\ntrafficQuota\nuptime\nconnections", "help": { "zh-CN": "逗号、空格或换行分隔。 nodePrice=节点价格； monthlyCost=月均支出； remainingTime=剩余时间； remainingValue=剩余价值； cpuUsage=CPU使用率； gpuUsage=GPU使用率； memoryUsage=内存使用率； swapUsage=交换内存使用率； diskUsage=硬盘使用率； load=系统负载； temperature=系统温度； processes=进程数； connections=连接数； uptime=运行时间； uploadSpeed=实时上行； downloadSpeed=实时下行； totalTraffic=累计流量； trafficQuota=流量配额。", "en": "Separate keys with commas, spaces or line breaks. Use nodePrice (node price), monthlyCost (average monthly cost), remainingTime (time left), remainingValue (remaining value), cpuUsage (CPU usage), gpuUsage (GPU usage), memoryUsage (RAM usage), swapUsage (swap usage), diskUsage (disk usage), load (system load), temperature (system temperature), processes (process count), connections (connection count), uptime (uptime), uploadSpeed (live upload), downloadSpeed (live download), totalTraffic (cumulative traffic) or trafficQuota (traffic quota)." } },
 

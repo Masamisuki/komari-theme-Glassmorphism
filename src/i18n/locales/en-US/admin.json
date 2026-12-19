@@ -199,10 +199,6 @@
       "name": "Disk space warning (days)",
       "help": "Warn on node cards and detail charts when the estimated time until the disk fills up is at or below this many days (1–3650)."
     },
-    "nodeDetailSectionTabsEnabled": {
-      "name": "Use tabs on node detail pages",
-      "help": "Split the overview, load and latency sections into tabs. By default, all three sections appear on one continuous page."
-    },
     "detailMetricCardPreset": {
       "name": "Node detail card preset",
       "help": "Finance, Status, Network and GPU each include 8 cards. Resources includes 12 and Combined includes 16. Select Custom to use the keys below. Each row fits four cards on wide screens, three on medium screens and two on phones."

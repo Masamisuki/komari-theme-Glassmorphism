@@ -989,8 +989,6 @@ const useAppStore = defineStore('app', () => {
   /** null=未配置，沿用默认回退链；空数组=显式留空，地球只用后台 region。 */
   const ipGeoProviderUrls = computed<string[] | null>(() => parseIpGeoProviderUrls(themeSettings.value.ipGeoProviderUrls))
 
-  const nodeDetailSectionTabsEnabled = computed<boolean>(() => readBooleanSetting(themeSettings.value, 'nodeDetailSectionTabsEnabled', false))
-
   const gpuChartEnabled = computed<boolean>(() => readBooleanSetting(themeSettings.value, 'gpuChartEnabled', false))
   const threeNetPingEnabled = computed(() => readBooleanSetting(themeSettings.value, 'threeNetPingEnabled', false))
 
@@ -1224,7 +1222,6 @@ const useAppStore = defineStore('app', () => {
     nodeListCustomTagsVisible,
     nodeTagsVisible,
     ipGeoProviderUrls,
-    nodeDetailSectionTabsEnabled,
     gpuChartEnabled,
     threeNetPingEnabled,
     threeNetPingSparkline,

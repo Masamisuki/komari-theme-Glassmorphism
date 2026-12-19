@@ -12,6 +12,10 @@
 
 ## 当前任务
 
+- 状态：in-progress，2026-12-19 个人 fork 流星错位与死开关处理，版本 3.5.11 -> 3.5.12。
+- 范围：realistic 地球本体/光晕/流星层收进同一平移层（md 起上移 28px），徽章留在壳层不动，修复流星落点与移动端光晕错位；删除已失效的「详情页分区标签页」设置（manifest/store/i18n），详情页保持 GlassOps 延迟/负载标签页。
+- 验证：待 lint / build / i18n / 视觉测试与推送后 Actions / Release 核对。
+
 - 状态：in-progress，2026-12-19 个人 fork 代码审查安全/隐私/数据准确性修复，版本 3.5.10 -> 3.5.11。
 - 范围：LoadChart GPU 设备名与 seriesName tooltip 转义；详情页自定义标签受 nodeTagsVisible 控制；LoadChart 后端已降采样 metric 历史直通不再二次抽稀，请求加 sequence/uuid 竞态守卫与实时轮询 in-flight 守卫；Ping 削峰改用不填断点的 smoothPingChartDisplayRows；三网面板标签保留任务原名（地区/版本信息）。
 - 验证：待 lint / type-check / build / 视觉测试与推送后 Actions / Release 核对。

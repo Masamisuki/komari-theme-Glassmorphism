@@ -199,10 +199,6 @@
       "name": "磁盘预测预警天数",
       "help": "预计剩余天数小于等于该值时在节点卡片和详情负载图中显示提示（1-3650）"
     },
-    "nodeDetailSectionTabsEnabled": {
-      "name": "详情页分区标签页",
-      "help": "默认关闭，保持节点详情页纵向连续展示；开启后按概览、负载、延迟分区显示。"
-    },
     "detailMetricCardPreset": {
       "name": "详情概览卡片方案",
       "help": "Finance（财务）、Status（状态）、Network（网络）和 GPU 各 8 张，Resources（资源）12 张，Combined（综合）16 张。Custom（自定义）使用下方字段。宽屏每行 4 张，中屏 3 张，手机 2 张。"
