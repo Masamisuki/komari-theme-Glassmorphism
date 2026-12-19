@@ -452,6 +452,9 @@ function applyControls() {
   controls.rotateSpeed = 0.55
 }
 
+let lastSolarDomSyncAt = 0
+let globeReadyTimeoutId = 0
+
 function syncSolarLighting(date = new Date()) {
   if (!globe || !threeRuntime || !sunDirectionWorld || !sunDirectionView)
     return
@@ -469,6 +472,13 @@ function syncSolarLighting(date = new Date()) {
 
   if (keyLight)
     keyLight.position.copy(sunDirectionWorld).multiplyScalar(globe.getGlobeRadius() * 2.8)
+
+  // Shader uniforms above update every frame; the DOM writes below are
+  // throttled so auto-rotation does not force style recalculation at 60fps.
+  const nowMs = performance.now()
+  if (nowMs - lastSolarDomSyncAt < 120)
+    return
+  lastSolarDomSyncAt = nowMs
 
   const projectedSunAngle = Math.atan2(sunDirectionView.x, sunDirectionView.y) * 180 / Math.PI
   const visibleDayWeight = (sunDirectionView.z + 1) / 2
@@ -674,9 +684,13 @@ async function startGlobe() {
     sunDirectionWorld = new THREE.Vector3(0, 0, 1)
     sunDirectionView = new THREE.Vector3(0, 0, 1)
     const textureLoader = new THREE.TextureLoader()
-    nightTexture = textureLoader.load(EARTH_NIGHT_TEXTURE)
+    const onTextureError = () => {
+      if (!destroyed)
+        emit('renderError')
+    }
+    nightTexture = textureLoader.load(EARTH_NIGHT_TEXTURE, undefined, undefined, onTextureError)
     nightTexture.colorSpace = THREE.SRGBColorSpace
-    waterSpecularMap = textureLoader.load(EARTH_SPECULAR_MAP)
+    waterSpecularMap = textureLoader.load(EARTH_SPECULAR_MAP, undefined, undefined, onTextureError)
     waterSpecularMap.colorSpace = THREE.NoColorSpace
 
     const { width, height } = getRenderSize()
@@ -722,6 +736,7 @@ async function startGlobe() {
       .onZoom(() => syncSolarLighting())
       .onGlobeReady(() => {
         globeReady = true
+        window.clearTimeout(globeReadyTimeoutId)
         globeHostRef.value?.setAttribute('data-render-ready', 'true')
         resizeGlobe()
         applyControls()
@@ -733,6 +748,13 @@ async function startGlobe() {
         }
         syncSolarLighting()
       })
+
+    // If the day texture never loads, onGlobeReady never fires; fall back
+    // to the tiled map instead of leaving a blank/black globe.
+    globeReadyTimeoutId = window.setTimeout(() => {
+      if (!destroyed && !globeReady)
+        emit('renderError')
+    }, 15000)
 
     const renderer = globe.renderer()
     renderer.domElement.addEventListener('webglcontextlost', (event) => {
@@ -849,6 +871,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   destroyed = true
+  window.clearTimeout(globeReadyTimeoutId)
   stopGlobe()
 })
 

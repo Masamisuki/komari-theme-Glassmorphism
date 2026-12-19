@@ -609,7 +609,8 @@ const { pause: pauseRaf, resume: resumeRaf } = useRafFn(
       updateGlobeFrame()
       applyLabelStyles()
     }
-    applyOrbitStyles(now)
+    if (!orientationIdle || shouldAutoRotate.value || shouldKeepStaticRedraw())
+      applyOrbitStyles(now)
   },
   { immediate: false },
 )
@@ -633,7 +634,7 @@ function startGlobe() {
     updateGlobeFrame()
     applyOverlayStyles()
   })
-  if (documentVisibility.value === 'visible')
+  if (shouldRender.value)
     resumeRaf()
 }
 

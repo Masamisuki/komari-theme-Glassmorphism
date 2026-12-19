@@ -313,8 +313,12 @@ function completeStroke(strokeId: string) {
 
 function applyPaths(timestamp = performance.now()) {
   const target = projectedBatchTarget()
-  batchTargetVisible.value = target?.visible ?? false
-  batchTargetDepth.value = Number.isFinite(target?.depth) ? target!.depth! : null
+  const nextVisible = target?.visible ?? false
+  if (batchTargetVisible.value !== nextVisible)
+    batchTargetVisible.value = nextVisible
+  const nextDepth = Number.isFinite(target?.depth) ? target!.depth! : null
+  if (batchTargetDepth.value === null || nextDepth === null || Math.abs(batchTargetDepth.value - nextDepth) > 0.01)
+    batchTargetDepth.value = nextDepth
   const nextOccluder = props.getOccluder?.() ?? null
   if (
     nextOccluder

@@ -12,6 +12,10 @@
 
 ## 当前任务
 
+- 状态：in-progress，2026-12-20 个人 fork 地球性能与纹理降级修复，版本 3.5.12 -> 3.5.13。
+- 范围：realistic syncSolarLighting 的 DOM 写入节流到 120ms（shader uniform 仍逐帧）；cobe 初始离屏不启动 RAF、完全静止时跳过轨道样式重建；流星层响应式状态仅变化时写入；realistic 纹理加载失败 emit renderError 降级平铺地图，onGlobeReady 15 秒超时同样降级。无视觉变化。
+- 验证：待 lint / build / 视觉测试与推送后 Actions / Release 核对。
+
 - 状态：in-progress，2026-12-19 个人 fork 流星错位与死开关处理，版本 3.5.11 -> 3.5.12。
 - 范围：realistic 地球本体/光晕/流星层收进同一平移层（md 起上移 28px），徽章留在壳层不动，修复流星落点与移动端光晕错位；删除已失效的「详情页分区标签页」设置（manifest/store/i18n），详情页保持 GlassOps 延迟/负载标签页。
 - 验证：待 lint / build / i18n / 视觉测试与推送后 Actions / Release 核对。
