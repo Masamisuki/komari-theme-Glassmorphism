@@ -169,6 +169,7 @@ const legacyCustomRangeFallback = ref(false)
 
 // 任务选择
 const selectedTaskIds = ref<number[]>([])
+const taskSelectionInitialized = ref(false)
 const cutPeak = ref(false)
 const connectBreaks = ref(false)
 const showLoss = ref(true)
@@ -418,8 +419,13 @@ async function fetchRecords() {
     metricAggregation.value = metricPayload?.aggregation ?? null
     tasks.value = result.tasks
 
-    if (tasks.value.length > 0 && selectedTaskIds.value.length === 0) {
+    if (tasks.value.length > 0 && !taskSelectionInitialized.value) {
       selectedTaskIds.value = tasks.value.map(t => t.id)
+      taskSelectionInitialized.value = true
+    }
+    else if (taskSelectionInitialized.value) {
+      const validIds = new Set(tasks.value.map(t => t.id))
+      selectedTaskIds.value = selectedTaskIds.value.filter(id => validIds.has(id))
     }
   }
   catch (err) {
@@ -1390,7 +1396,8 @@ const pingChartOption = computed(() => {
 // ==================== 生命周期 ====================
 
 watch(selectedView, () => {
-  selectedTaskIds.value = []
+  // Keep the user's task visibility choice across time-range changes;
+  // clearing here made "隐藏全部" silently turn back into show-all.
   if (isCustomRange.value)
     ensureDefaultCustomRange()
   fetchRecords()
@@ -1402,6 +1409,7 @@ watch(() => props.uuid, () => {
   metricAggregation.value = null
   tasks.value = []
   selectedTaskIds.value = []
+  taskSelectionInitialized.value = false
   fetchRecords()
 })
 

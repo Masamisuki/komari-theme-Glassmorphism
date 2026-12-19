@@ -12,6 +12,10 @@
 
 ## 当前任务
 
+- 状态：in-progress，2026-12-20 个人 fork Ping 隐藏全部状态保持，版本 3.6.1 -> 3.6.2。
+- 范围：详情页延迟图切换时间粒度时不再清空任务选择，「隐藏全部」保持隐藏；用 taskSelectionInitialized 区分未初始化与用户主动隐藏全部，切换节点时重置。
+- 验证：待 lint / build / 视觉测试与推送后 Actions / Release 核对。
+
 - 状态：in-progress，2026-12-20 个人 fork 审查剩余小修批次，版本 3.6.0 -> 3.6.1。
 - 范围：Ping 丢包率无数据时显示「-」而非假 0.00%；GlassOps/vlongx/Natural Earth/NASA 归属同步进发布包 THIRD-PARTY-NOTICES；三网徽标仅 3 个任务时显示、离线不再双重变暗；延迟渲染占位行高按新面板重算；README 改 fork 链接、AICACHE 历史条目关闭。
 - 验证：待 lint / build / 视觉测试与推送后 Actions / Release 核对。
