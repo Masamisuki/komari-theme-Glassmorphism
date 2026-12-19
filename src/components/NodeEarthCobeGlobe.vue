@@ -774,7 +774,7 @@ function onPointerUp(e: PointerEvent) {
 </script>
 
 <template>
-  <div ref="containerRef" class="cobe-earth-shell relative aspect-square w-full max-w-md mx-auto translate-y-1 md:-translate-y-8">
+  <div ref="containerRef" class="cobe-earth-shell relative aspect-square w-full max-w-md mx-auto translate-y-1 md:translate-y-0">
     <div
       ref="stageRef"
       class="cobe-globe-stage absolute inset-0"
@@ -929,7 +929,7 @@ function onPointerUp(e: PointerEvent) {
 
     <div
       v-if="totalServers > 0"
-      class="earth-status-badge absolute -left-2 top-1 flex items-center gap-2.5 rounded-full bg-background/85 px-3 py-1.5 text-xs font-semibold text-muted-foreground shadow-md ring-1 ring-border/60 pointer-events-none"
+      class="earth-status-badge absolute -left-2 top-0 flex items-center gap-2.5 rounded-full bg-background/85 px-3 py-1.5 text-xs font-semibold text-muted-foreground shadow-md ring-1 ring-border/60 pointer-events-none"
     >
       <div v-if="onlineServers > 0" class="flex items-center gap-1">
         <span class="inline-block size-2 rounded-full bg-green-600 animate-pulse" />

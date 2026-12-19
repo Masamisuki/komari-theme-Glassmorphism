@@ -893,7 +893,7 @@ watch(shouldRender, (visible) => {
 </script>
 
 <template>
-  <div ref="containerRef" class="realistic-earth-shell relative z-0 aspect-square w-full max-w-md mx-auto translate-y-1 md:-translate-y-8 overflow-visible pointer-events-none">
+  <div ref="containerRef" class="realistic-earth-shell relative z-0 aspect-square w-full max-w-md mx-auto translate-y-1 md:translate-y-0 overflow-visible pointer-events-none">
     <div
       ref="globeHostRef"
       class="earth-globe-host absolute inset-0 z-10 w-full h-full select-none touch-auto pointer-events-auto cursor-grab active:cursor-grabbing"
@@ -909,7 +909,7 @@ watch(shouldRender, (visible) => {
 
     <div
       v-if="totalServers > 0"
-      class="earth-status-badge absolute -left-2 top-1 z-20 flex items-center gap-2.5 rounded-full bg-background/72 px-3 py-1.5 text-xs font-semibold text-muted-foreground shadow-md ring-1 ring-border/45 backdrop-blur-xl pointer-events-none"
+      class="earth-status-badge absolute -left-2 top-0 z-20 flex items-center gap-2.5 rounded-full bg-background/72 px-3 py-1.5 text-xs font-semibold text-muted-foreground shadow-md ring-1 ring-border/45 backdrop-blur-xl pointer-events-none"
     >
       <div v-if="onlineServers > 0" class="flex items-center gap-1">
         <span class="inline-block size-2 rounded-full bg-green-600 animate-pulse" />

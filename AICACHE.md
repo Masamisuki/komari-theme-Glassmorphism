@@ -12,6 +12,10 @@
 
 ## 当前任务
 
+- 状态：in-progress，2026-12-19 个人 fork 地球/徽章/总览卡顶部对齐，版本 3.5.8 -> 3.5.9。
+- 范围：用户要求徽章、地球与「实时上行」卡片顶部完全平行，徽章位置不要乱动（保持地球左上角贴近该卡）。地球壳 md 起 translate-y-0（与总览卡同行顶部对齐），徽章 top-0。
+- 验证：待 lint / build / 视觉测试与推送后 Actions / Release 核对。
+
 - 状态：in-progress，2026-12-19 个人 fork 地球位置上移，版本 3.5.7 -> 3.5.8。
 - 范围：用户反馈地球再往上一点更好。realistic/cobe 地球壳 md 起由 translate-y-0 改为 -translate-y-8（上移 32px），尺寸不变，徽章随壳一起上移。
 - 验证：待 lint / build / 视觉测试与推送后 Actions / Release 核对。
