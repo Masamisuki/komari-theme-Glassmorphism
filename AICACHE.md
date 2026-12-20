@@ -835,3 +835,4 @@
 - Suggested repair: expose missing selected IDs with an explicit remove control for both node/global settings; allow removal even when the catalog is empty, and persist through the existing permission-checked merge service. Avoid treating catalog request failure or a search-filtered list as proof of deletion. Temporary workaround: remove only the deleted ID from the affected UUID entry in `threeNetPingNodeTaskBindings`; also inspect `threeNetPingTaskIds` if global bindings were used.
 - Validation: no lint/build run because this was a read-only runtime investigation plus handoff documentation. No GitHub comment, issue closure, commit, push or release performed.
 
+
