@@ -12,6 +12,10 @@
 
 ## 当前任务
 
+- 状态：in-progress，2026-12-20 个人 fork 补注册 ECharts 组件，版本 3.6.2 -> 3.6.3。
+- 范围：移植 GlassOps PingChart 时漏注册 ScatterChart/GraphicComponent/BarChart，导致详情页聚合丢包率方格轨道与「丢包率 (%)」「延迟 (ms)」标题不渲染（位置留空）。在共享 echarts 注册中补齐。
+- 验证：待 lint / build / 视觉测试与推送后 Actions / Release 核对。
+
 - 状态：in-progress，2026-12-20 个人 fork Ping 隐藏全部状态保持，版本 3.6.1 -> 3.6.2。
 - 范围：详情页延迟图切换时间粒度时不再清空任务选择，「隐藏全部」保持隐藏；用 taskSelectionInitialized 区分未初始化与用户主动隐藏全部，切换节点时重置。
 - 验证：待 lint / build / 视觉测试与推送后 Actions / Release 核对。
