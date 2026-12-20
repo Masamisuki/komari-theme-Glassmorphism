@@ -569,7 +569,7 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
       return {
         key: 'cpuCores',
         label: t('nodes.cpuCores'),
-        icon: 'tabler:chip',
+        icon: 'tabler:cpu',
         value: formatCount(totalCpuCores.value),
         unit: languageMeta.value.coreUnit,
       }

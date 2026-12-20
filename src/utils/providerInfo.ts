@@ -40,7 +40,7 @@ const CUSTOM_ALIAS_GROUP_SEPARATOR_REGEX = /[;\n]+/
 
 const PROVIDER_DB: ProviderEntry[] = [
   { keywords: ['vultr', 'choopa', 'constant'], name: 'Vultr', icon: 'simple-icons:vultr' },
-  { keywords: ['linode', 'akamai'], name: 'Akamai (Linode)', icon: 'simple-icons:linode' },
+  { keywords: ['linode', 'akamai'], name: 'Akamai (Linode)', icon: 'simple-icons:akamai' },
   { keywords: ['digitalocean', 'digital ocean'], name: 'DigitalOcean', icon: 'simple-icons:digitalocean' },
   { keywords: ['amazon', 'aws', 'amazon web services'], name: 'Amazon AWS', icon: 'simple-icons:amazonaws' },
   { keywords: ['google cloud', 'google', 'gcp'], name: 'Google Cloud', icon: 'simple-icons:googlecloud' },
@@ -115,7 +115,7 @@ const ASN_PROVIDER_DB: Record<string, ProviderInfo> = {
   AS14061: { name: 'DigitalOcean', icon: 'simple-icons:digitalocean' },
   AS24940: { name: 'Hetzner', icon: 'simple-icons:hetzner' },
   AS16276: { name: 'OVHcloud', icon: 'simple-icons:ovh' },
-  AS63949: { name: 'Akamai (Linode)', icon: 'simple-icons:linode' },
+  AS63949: { name: 'Akamai (Linode)', icon: 'simple-icons:akamai' },
   AS13335: { name: 'Cloudflare', icon: 'simple-icons:cloudflare' },
   AS51167: { name: 'Contabo', icon: 'tabler:server' },
   AS9009: { name: 'M247', icon: 'tabler:server' },

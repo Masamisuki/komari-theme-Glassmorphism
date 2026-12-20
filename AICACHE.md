@@ -12,6 +12,10 @@
 
 ## 当前任务
 
+- 状态：in-progress，2026-12-20 个人 fork 修无效图标名，版本 3.6.3 -> 3.6.4。
+- 范围：tabler:chip -> tabler:cpu（CPU 核心数总览卡）、icon-park-outline:mac -> icon-park-outline:apple（VisitorInfo Mac）、simple-icons:linode -> simple-icons:akamai（providerInfo x2）；均为上游原有无效 Iconify 名，静默空白。
+- 验证：待 lint / build 与推送后 Actions / Release 核对。
+
 - 状态：in-progress，2026-12-20 个人 fork 补注册 ECharts 组件，版本 3.6.2 -> 3.6.3。
 - 范围：移植 GlassOps PingChart 时漏注册 ScatterChart/GraphicComponent/BarChart，导致详情页聚合丢包率方格轨道与「丢包率 (%)」「延迟 (ms)」标题不渲染（位置留空）。在共享 echarts 注册中补齐。
 - 验证：待 lint / build / 视觉测试与推送后 Actions / Release 核对。
@@ -834,5 +838,3 @@
 - Verification: executed the actual composable after TypeScript transpilation with mocked stores/catalog and Vue refs/computed. Saved `[30,7,10]` against catalog `[30,10,20]` gives two visible checks but 3/3 occupied, blocks adding 20, and leaves `[7]` after unchecking both visible selections. The global selector has the same blockage. No backend requests or settings writes were made.
 - Suggested repair: expose missing selected IDs with an explicit remove control for both node/global settings; allow removal even when the catalog is empty, and persist through the existing permission-checked merge service. Avoid treating catalog request failure or a search-filtered list as proof of deletion. Temporary workaround: remove only the deleted ID from the affected UUID entry in `threeNetPingNodeTaskBindings`; also inspect `threeNetPingTaskIds` if global bindings were used.
 - Validation: no lint/build run because this was a read-only runtime investigation plus handoff documentation. No GitHub comment, issue closure, commit, push or release performed.
-
-
