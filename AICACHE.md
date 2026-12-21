@@ -12,6 +12,10 @@
 
 ## 当前任务
 
+- 状态：in-progress，2026-12-21 个人 fork 任务名截断放宽，版本 3.6.5 -> 3.6.6。
+- 范围：shortenPingTaskName 非运营商任务名截断上限 6 -> 12 字符，Cloudflare 不再显示为 Cloudf…。
+- 验证：待 lint / build 与推送后 Actions / Release 核对。
+
 - 状态：in-progress，2026-12-21 个人 fork 三网任务不限条数，版本 3.6.4 -> 3.6.5。
 - 范围：parsePingTaskIds 去掉 slice(0,3)、勾选弹窗去掉 3 条上限与旧文案/计数（4/3 -> 4 条）、双栏面板高度随行数增长、后台说明改为任意数量。用户本地测试通过后要求直接传仓库。
 - 验证：lint / build 通过，本地测试包用户已装并选 4 条验证可用；待推送后 Actions / Release 核对。

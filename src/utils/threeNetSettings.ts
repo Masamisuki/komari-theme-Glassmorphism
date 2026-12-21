@@ -42,7 +42,7 @@ export function shortenPingTaskName(name: string, fallback: string): string {
   if (isp)
     return `${isp}${suffix}`
   const tail = parts.at(-1)
-  const label = tail && tail.length <= 6 ? tail : normalized.length > 6 ? `${normalized.slice(0, 6)}…` : normalized
+  const label = tail && tail.length <= 12 ? tail : normalized.length > 12 ? `${normalized.slice(0, 12)}…` : normalized
   return `${label || fallback}${suffix}`
 }
 
