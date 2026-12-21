@@ -50,10 +50,6 @@ export function useThreeNetPingSettings() {
     if (saving.value || (!activeNode.value && activeNodeId.value !== 'global'))
       return
     const current = activeTaskIds.value
-    if (!current.includes(id) && current.length >= 3) {
-      errorMessage.value = () => t('ping.selectionLimit')
-      return
-    }
     const next = current.includes(id) ? current.filter(taskId => taskId !== id) : [...current, id]
     if (activeNodeId.value === 'global') {
       globalIds.value = next

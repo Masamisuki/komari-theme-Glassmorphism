@@ -20,7 +20,7 @@ export function parsePingTaskIds(value: unknown): number[] {
     catch { return [] }
   }
   const values = Array.isArray(value) ? value : typeof value === 'string' ? value.split(ID_SEPARATOR) : []
-  return [...new Set(values.filter(item => typeof item === 'number' || (typeof item === 'string' && item.trim())).map(Number).filter(id => Number.isSafeInteger(id) && id > 0))].slice(0, 3)
+  return [...new Set(values.filter(item => typeof item === 'number' || (typeof item === 'string' && item.trim())).map(Number).filter(id => Number.isSafeInteger(id) && id > 0))]
 }
 
 // Ported from towersip: preserve region / carrier and IP version in short labels.

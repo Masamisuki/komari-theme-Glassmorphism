@@ -1,6 +1,6 @@
 {
   "routes": "Select routes and save them in theme settings.",
-  "serverHint": "Choose 1–3 routes per server. Clear all selections to use global tasks.",
+  "serverHint": "Choose any number of routes per server. Clear all selections to use global tasks.",
   "saving": "Saving",
   "save": "Save settings",
   "saved": "Settings saved",
@@ -8,7 +8,7 @@
   "threeNetworks": "3 networks",
   "sparklines": "Use sparklines",
   "configured": "Configured servers ({count})",
-  "taskLimit": "Up to 3 tasks per server",
+  "taskLimit": "No limit",
   "servers": "Servers",
   "searchServers": "Search servers",
   "global": "Global tasks",

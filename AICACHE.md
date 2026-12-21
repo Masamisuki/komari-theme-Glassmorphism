@@ -12,6 +12,10 @@
 
 ## 当前任务
 
+- 状态：in-progress，2026-12-21 个人 fork 三网任务不限条数，版本 3.6.4 -> 3.6.5。
+- 范围：parsePingTaskIds 去掉 slice(0,3)、勾选弹窗去掉 3 条上限与旧文案/计数（4/3 -> 4 条）、双栏面板高度随行数增长、后台说明改为任意数量。用户本地测试通过后要求直接传仓库。
+- 验证：lint / build 通过，本地测试包用户已装并选 4 条验证可用；待推送后 Actions / Release 核对。
+
 - 状态：in-progress，2026-12-20 个人 fork 修无效图标名，版本 3.6.3 -> 3.6.4。
 - 范围：tabler:chip -> tabler:cpu（CPU 核心数总览卡）、icon-park-outline:mac -> icon-park-outline:apple（VisitorInfo Mac）、simple-icons:linode -> simple-icons:akamai（providerInfo x2）；均为上游原有无效 Iconify 名，静默空白。
 - 验证：待 lint / build 与推送后 Actions / Release 核对。

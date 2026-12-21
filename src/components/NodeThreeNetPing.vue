@@ -70,14 +70,20 @@ const panelRows = computed(() => rows.value
       carrierDotClass: carrier?.dotClass ?? item.dotClass,
     }
   }))
-const panelClass = computed(() => {
-  const count = Math.max(1, Math.min(panelRows.value.length, 3))
-  const heights: Record<typeof app.nodeCardSize, string[]> = {
-    mini: ['h-14', 'h-[74px]', 'h-[92px]'],
-    compact: ['h-16', 'h-[88px]', 'h-[112px]'],
-    comfortable: ['h-[68px]', 'h-[94px]', 'h-[120px]'],
-    large: ['h-[72px]', 'h-[100px]', 'h-[128px]'],
+const panelStyle = computed(() => {
+  const count = Math.max(1, panelRows.value.length)
+  // Panel height grows with the number of selected ping tasks (unlimited):
+  // base covers header + padding, each extra row adds one row height.
+  const metrics: Record<typeof app.nodeCardSize, { base: number, row: number }> = {
+    mini: { base: 38, row: 18 },
+    compact: { base: 40, row: 24 },
+    comfortable: { base: 42, row: 26 },
+    large: { base: 44, row: 28 },
   }
+  const { base, row } = metrics[app.nodeCardSize]
+  return { height: `${base + row * count}px` }
+})
+const panelClass = computed(() => {
   const spacing: Record<typeof app.nodeCardSize, string> = {
     mini: 'gap-1 p-1',
     compact: 'gap-1.5 p-1.5',
@@ -85,7 +91,7 @@ const panelClass = computed(() => {
     large: 'gap-2 p-2',
   }
   const size = app.nodeCardSize
-  return `${heights[size][count - 1]} ${spacing[size]}`
+  return spacing[size]
 })
 const { inspect, onPointerDown, onPointerMove, onPointerUp, onPointerLeave, clear } = useSparklinePeriodInspect()
 const inspected = computed(() => {
@@ -163,7 +169,7 @@ function inspectKeyboard(event: KeyboardEvent, id: number | string, count: numbe
         <button
           v-for="metric in (['latency', 'loss'] as const)" :key="metric" type="button"
           class="group/panel relative flex min-w-0 flex-col rounded-lg bg-slate-500/5 text-left"
-          :class="[panelClass, !props.node.online && 'blur-xs']"
+          :class="[panelClass, !props.node.online && 'blur-xs']" :style="panelStyle"
           :title="metric === 'latency' ? t('ping.hourlyLatency') : t('ping.hourlyLoss')"
           :aria-label="metric === 'latency' ? t('ping.hourlyLatency') : t('ping.hourlyLoss')"
           @click="emit('open')"

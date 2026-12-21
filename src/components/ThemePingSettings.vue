@@ -59,7 +59,7 @@ const { loading, saving, error, nodeSearch, taskSearch, activeNodeId, bindings, 
           <button v-for="node in filteredNodes" :key="node.uuid" type="button" class="mb-1 w-full rounded-md px-2.5 py-2 text-left hover:bg-accent/60" :class="activeNodeId === node.uuid && 'bg-primary/10'" @click="activeNodeId = node.uuid">
             <div class="flex items-center gap-2">
               <span class="size-2 rounded-full" :class="node.online ? 'bg-success' : 'bg-muted-foreground/40'" /><span class="min-w-0 flex-1 truncate text-sm font-medium">{{ node.name }}</span><Badge v-if="bindings[node.uuid]?.length" variant="default" class="h-5 px-1.5 text-[10px]">
-                {{ bindings[node.uuid]?.length }}/3
+                {{ bindings[node.uuid]?.length }} 条
               </Badge>
             </div>
             <div class="mt-1 truncate pl-4 text-[11px] text-muted-foreground">
@@ -77,7 +77,7 @@ const { loading, saving, error, nodeSearch, taskSearch, activeNodeId, bindings, 
         </template>
         <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3 text-sm text-muted-foreground">
           <span>{{ t('ping.selectTasks') }}</span><Badge variant="outline">
-            {{ activeTaskIds.length }} / 3
+            已选 {{ activeTaskIds.length }} 条
           </Badge>
         </div>
         <Input v-model="taskSearch" class="mt-4" :placeholder="t('ping.searchTasks')" :aria-label="t('ping.searchTasks')" />

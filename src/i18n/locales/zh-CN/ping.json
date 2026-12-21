@@ -1,6 +1,6 @@
 {
   "routes": "勾选线路并保存到主题设置",
-  "serverHint": "每台服务器可选择 1～3 条线路；取消全部选择后恢复全局任务。",
+  "serverHint": "每台服务器可选择任意数量的线路；取消全部选择后恢复全局任务。",
   "saving": "保存中",
   "save": "保存配置",
   "saved": "配置已保存",
@@ -8,7 +8,7 @@
   "threeNetworks": "三网",
   "sparklines": "三网新版样式",
   "configured": "已配置 {count} 台服务器",
-  "taskLimit": "每台最多 3 个任务",
+  "taskLimit": "数量不限",
   "servers": "服务器列表",
   "searchServers": "搜索服务器",
   "global": "全局任务",

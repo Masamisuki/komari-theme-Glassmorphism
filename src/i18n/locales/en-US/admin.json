@@ -141,7 +141,7 @@
     },
     "threeNetPingTaskIds": {
       "name": "Multi-network ping tasks",
-      "help": "Choose up to three existing ping tasks in display order. Leave the selection empty to keep the single summary. Comma-separated task IDs from older configurations still work."
+      "help": "Choose any number of existing ping tasks in display order. Leave the selection empty to keep the single summary. Comma-separated task IDs from older configurations still work."
     },
     "threeNetPingNodeTaskBindings": {
       "name": "Ping tasks by server",
