@@ -12,6 +12,10 @@
 
 ## 当前任务
 
+- 状态：in-progress，2026-12-21 个人 fork 时间范围选择器移位，版本 3.6.7 -> 3.6.8。
+- 范围：选择器从延迟面板标题内移到面板上方「选择延迟」一行右侧，延迟/丢包面板标题恢复等高对齐，三网徽章恢复。
+- 验证：待 lint / build 与推送后 Actions / Release 核对。
+
 - 状态：in-progress，2026-12-21 个人 fork 首页延迟时间范围切换，版本 3.6.6 -> 3.6.7。
 - 范围：抄 GlassOps 首页卡片 1/4/6/9/12H 切换；store homePingHours 本地持久化默认 1H，useNodePingDisplay 按所选窗口取数（受 ping_record_preserve_time 上限），选择器放在延迟面板标题右侧，切换一张卡全部卡同步。
 - 验证：待 lint / build 与推送后 Actions / Release 核对。
