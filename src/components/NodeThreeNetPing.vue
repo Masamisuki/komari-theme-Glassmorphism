@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { useNodePingStats } from '@/composables/useNodePingStats'
 import type { NodeData } from '@/stores/nodes'
+import { Icon } from '@iconify/vue'
 import { computed, watch } from 'vue'
 import { DataTooltip } from '@/components/ui/data-tooltip'
 import Sparkline from '@/components/ui/sparkline/Sparkline.vue'
@@ -166,19 +167,27 @@ function inspectKeyboard(event: KeyboardEvent, id: number | string, count: numbe
     </template>
     <template v-else>
       <div class="flex items-center justify-between px-0.5">
-        <span class="text-[11px] leading-none text-muted-foreground">选择延迟</span>
-        <select
-          v-model.number="app.homePingHours"
-          class="h-5 cursor-pointer rounded-md border border-white/10 bg-background/30 px-1 text-[10px] font-semibold text-foreground outline-none transition-colors hover:bg-background/55"
-          aria-label="首页延迟时间范围"
-          title="选择首页延迟历史时间范围"
-          @click.stop
-          @keydown.stop
-        >
-          <option v-for="hours in app.HOME_PING_HOUR_OPTIONS" :key="hours" :value="hours">
-            {{ hours }}H
-          </option>
-        </select>
+        <span class="flex items-center gap-1.5 text-[13px] font-semibold leading-none">
+          <span class="flex size-5 items-center justify-center rounded-md bg-cyan-500/10 text-cyan-600 ring-1 ring-cyan-500/20 dark:text-cyan-300">
+            <Icon icon="tabler:activity-heartbeat" width="13" height="13" />
+          </span>
+          TCPing
+        </span>
+        <span class="flex items-center gap-1.5">
+          <select
+            v-model.number="app.homePingHours"
+            class="h-5 cursor-pointer rounded-md border border-white/10 bg-background/30 px-1 text-[10px] font-semibold text-foreground outline-none transition-colors hover:bg-background/55"
+            aria-label="首页延迟时间范围"
+            title="选择首页延迟历史时间范围"
+            @click.stop
+            @keydown.stop
+          >
+            <option v-for="hours in app.HOME_PING_HOUR_OPTIONS" :key="hours" :value="hours">
+              {{ hours }}H
+            </option>
+          </select>
+          <span class="text-[11px] leading-none text-muted-foreground">· {{ panelRows.length }} 条</span>
+        </span>
       </div>
       <div class="grid grid-cols-2 gap-1.5">
         <button

@@ -12,6 +12,10 @@
 
 ## 当前任务
 
+- 状态：in-progress，2026-12-21 个人 fork TCPing 标题行，版本 3.6.8 -> 3.6.9。
+- 范围：面板上方一行改为 Glass 样式：tabler:activity-heartbeat 图标 + TCPing，右侧时间选择器 + 实际条数；双栏面板其余不动。
+- 验证：待 lint / build 与推送后 Actions / Release 核对。
+
 - 状态：in-progress，2026-12-21 个人 fork 时间范围选择器移位，版本 3.6.7 -> 3.6.8。
 - 范围：选择器从延迟面板标题内移到面板上方「选择延迟」一行右侧，延迟/丢包面板标题恢复等高对齐，三网徽章恢复。
 - 验证：待 lint / build 与推送后 Actions / Release 核对。
