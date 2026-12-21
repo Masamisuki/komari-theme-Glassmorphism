@@ -12,6 +12,10 @@
 
 ## 当前任务
 
+- 状态：in-progress，2026-12-21 个人 fork 徽章颜色统一 + 测试修复，版本 3.6.10 -> 3.6.11。
+- 范围：在线数徽章（realistic/cobe）背景改 bg-background/50 + backdrop-blur-sm，与总览卡一致；three-net 测试断言三网 2 次改为 TCPing 可见、三网 0 次，修视觉回归工作流连挂发邮件。
+- 验证：待 lint / build 与推送后 Actions / Release / Visual Regression 核对。
+
 - 状态：in-progress，2026-12-21 个人 fork 去掉三网徽章，版本 3.6.9 -> 3.6.10。
 - 范围：延迟/丢包面板标题右侧「三网」二字移除（任务不限条数后名不副实）。
 - 验证：待 lint / build 与推送后 Actions / Release 核对。
