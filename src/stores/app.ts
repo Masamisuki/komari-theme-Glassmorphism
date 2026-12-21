@@ -754,6 +754,13 @@ const useAppStore = defineStore('app', () => {
   const publicSettings = ref<PublicSettings>()
   const nodeSelectedGroup = useStorageAsync<string>('nodeSelectedGroup', 'all', localStorage)
   const favoriteNodeIds = useStorageAsync<string[]>('theme:favorite-nodes:v1', [], localStorage)
+  // Homepage ping history window (hours), switchable on node cards like GlassOps.
+  const storedHomePingHours = useStorageAsync<number>('theme:home-ping-hours:v1', 1, localStorage)
+  const HOME_PING_HOUR_OPTIONS = [1, 4, 6, 9, 12] as const
+  const homePingHours = computed<number>({
+    get: () => HOME_PING_HOUR_OPTIONS.includes(storedHomePingHours.value as typeof HOME_PING_HOUR_OPTIONS[number]) ? storedHomePingHours.value : 1,
+    set: (val) => { storedHomePingHours.value = val },
+  })
   const isLoggedIn = ref<boolean>(getAuthSession().authenticated)
   const authStatus = ref(getAuthSession().status)
   const privateFeaturesAllowed = computed(() => authStatus.value === 'authenticated')
@@ -1225,6 +1232,8 @@ const useAppStore = defineStore('app', () => {
     gpuChartEnabled,
     threeNetPingEnabled,
     threeNetPingSparkline,
+    homePingHours,
+    HOME_PING_HOUR_OPTIONS,
     groupNodeCountEnabled,
     threeNetPingTaskIds,
     threeNetPingNodeTaskBindings,

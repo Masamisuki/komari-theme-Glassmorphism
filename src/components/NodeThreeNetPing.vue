@@ -176,7 +176,20 @@ function inspectKeyboard(event: KeyboardEvent, id: number | string, count: numbe
         >
           <span class="flex w-full items-center justify-between text-[11px] leading-none">
             <span class="text-muted-foreground">{{ metric === 'latency' ? t('common.latency') : t('common.loss') }}</span>
-            <span v-if="panelRows.length >= 3" class="text-[10px] text-muted-foreground/70">{{ t('ping.threeNetworks') }}</span>
+            <select
+              v-if="metric === 'latency'"
+              v-model.number="app.homePingHours"
+              class="h-5 cursor-pointer rounded-md border border-white/10 bg-background/30 px-1 text-[10px] font-semibold text-foreground outline-none transition-colors hover:bg-background/55"
+              aria-label="首页延迟时间范围"
+              title="选择首页延迟历史时间范围"
+              @click.stop
+              @keydown.stop
+            >
+              <option v-for="hours in app.HOME_PING_HOUR_OPTIONS" :key="hours" :value="hours">
+                {{ hours }}H
+              </option>
+            </select>
+            <span v-else-if="panelRows.length >= 3" class="text-[10px] text-muted-foreground/70">{{ t('ping.threeNetworks') }}</span>
           </span>
           <span class="grid min-h-0 w-full flex-1 gap-1" :style="{ gridTemplateRows: `repeat(${panelRows.length}, minmax(0, 1fr))` }">
             <span

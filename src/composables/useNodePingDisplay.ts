@@ -64,9 +64,10 @@ export function useNodePingDisplay(
 
   const pingStatsHours = computed(() => {
     const preserveTime = appStore.publicSettings?.ping_record_preserve_time
+    const selected = appStore.homePingHours
     if (typeof preserveTime === 'number' && preserveTime > 0)
-      return Math.min(preserveTime, 1)
-    return 1
+      return Math.min(preserveTime, selected)
+    return selected
   })
 
   const pingStats = useNodePingStats(uuid, {

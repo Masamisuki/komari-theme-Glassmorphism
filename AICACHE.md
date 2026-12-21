@@ -12,6 +12,10 @@
 
 ## 当前任务
 
+- 状态：in-progress，2026-12-21 个人 fork 首页延迟时间范围切换，版本 3.6.6 -> 3.6.7。
+- 范围：抄 GlassOps 首页卡片 1/4/6/9/12H 切换；store homePingHours 本地持久化默认 1H，useNodePingDisplay 按所选窗口取数（受 ping_record_preserve_time 上限），选择器放在延迟面板标题右侧，切换一张卡全部卡同步。
+- 验证：待 lint / build 与推送后 Actions / Release 核对。
+
 - 状态：in-progress，2026-12-21 个人 fork 任务名截断放宽，版本 3.6.5 -> 3.6.6。
 - 范围：shortenPingTaskName 非运营商任务名截断上限 6 -> 12 字符，Cloudflare 不再显示为 Cloudf…。
 - 验证：待 lint / build 与推送后 Actions / Release 核对。
