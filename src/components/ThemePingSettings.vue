@@ -11,7 +11,7 @@ import { t } from '@/i18n'
 
 defineProps<{ open: boolean }>()
 const emit = defineEmits<{ 'update:open': [open: boolean] }>()
-const { loading, saving, error, nodeSearch, taskSearch, activeNodeId, bindings, dirty, pingEnabled, sparklineEnabled, visibleNodes, filteredNodes, activeNodeName, activeTaskIds, unavailableTaskIds, filteredTasks, configuredNodeCount, nodeTaskSummary, toggleTask, save } = useThreeNetPingSettings()
+const { loading, saving, error, nodeSearch, taskSearch, activeNodeId, bindings, dirty, pingEnabled, sparklineEnabled, visibleNodes, filteredNodes, activeNodeName, activeTaskIds, unavailableTaskIds, filteredTasks, configuredNodeCount, nodeTaskSummary, toggleTask, clearTasks, save } = useThreeNetPingSettings()
 </script>
 
 <template>
@@ -76,9 +76,15 @@ const { loading, saving, error, nodeSearch, taskSearch, activeNodeId, bindings, 
           </div>
         </template>
         <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3 text-sm text-muted-foreground">
-          <span>{{ t('ping.selectTasks') }}</span><Badge variant="outline">
-            已选 {{ activeTaskIds.length }} 条
-          </Badge>
+          <span>{{ t('ping.selectTasks') }}</span>
+          <span class="flex items-center gap-2">
+            <Badge variant="outline">
+              已选 {{ activeTaskIds.length }} 条
+            </Badge>
+            <Button variant="outline" size="sm" :disabled="saving || !activeTaskIds.length" @click="clearTasks">
+              {{ t('ping.clearAll') }}
+            </Button>
+          </span>
         </div>
         <Input v-model="taskSearch" class="mt-4" :placeholder="t('ping.searchTasks')" :aria-label="t('ping.searchTasks')" />
         <div v-if="!loading && unavailableTaskIds.length" class="mt-4 rounded-lg border border-warning/30 bg-warning/10 p-3">

@@ -61,6 +61,19 @@ export function useThreeNetPingSettings() {
     changes.value = { ...changes.value, [activeNodeId.value]: next }
     errorMessage.value = null
   }
+  function clearTasks() {
+    if (saving.value || !activeTaskIds.value.length || (!activeNode.value && activeNodeId.value !== 'global'))
+      return
+    if (activeNodeId.value === 'global') {
+      globalIds.value = []
+      globalChanged.value = true
+    }
+    else {
+      bindings.value = { ...bindings.value, [activeNodeId.value]: [] }
+      changes.value = { ...changes.value, [activeNodeId.value]: [] }
+    }
+    errorMessage.value = null
+  }
   async function save() {
     if (saving.value || !dirty.value)
       return
@@ -92,5 +105,5 @@ export function useThreeNetPingSettings() {
     catch { errorMessage.value = () => t('ping.tasksFailed') }
     finally { loading.value = false }
   })
-  return { tasks, loading, saving, error, nodeSearch, taskSearch, activeNodeId, bindings, dirty, pingEnabled, sparklineEnabled, visibleNodes, filteredNodes, activeNode, activeNodeName, activeTaskIds, unavailableTaskIds, filteredTasks, configuredNodeCount, taskName, nodeTaskSummary, toggleTask, save }
+  return { tasks, loading, saving, error, nodeSearch, taskSearch, activeNodeId, bindings, dirty, pingEnabled, sparklineEnabled, visibleNodes, filteredNodes, activeNode, activeNodeName, activeTaskIds, unavailableTaskIds, filteredTasks, configuredNodeCount, taskName, nodeTaskSummary, toggleTask, clearTasks, save }
 }

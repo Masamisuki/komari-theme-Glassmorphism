@@ -12,6 +12,10 @@
 
 ## 当前任务
 
+- 状态：in-progress，2026-12-22 个人 fork Ping 配置全部清除按钮，版本 3.6.11 -> 3.6.12。
+- 范围：按服务器配置 Ping 任务弹窗，当前服务器/全局任务已选条数旁加「全部清除」按钮，一键清空当前选择（服务器清空后恢复全局任务），无已选时禁用；保存仍走原保存按钮。
+- 验证：待 lint / i18n / build 与推送后 Actions / Release / Visual Regression 核对。
+
 - 状态：in-progress，2026-12-21 个人 fork 徽章颜色统一 + 测试修复，版本 3.6.10 -> 3.6.11。
 - 范围：在线数徽章（realistic/cobe）背景改 bg-background/50 + backdrop-blur-sm，与总览卡一致；three-net 测试断言三网 2 次改为 TCPing 可见、三网 0 次，修视觉回归工作流连挂发邮件。
 - 验证：待 lint / build 与推送后 Actions / Release / Visual Regression 核对。

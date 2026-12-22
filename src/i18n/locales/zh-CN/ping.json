@@ -51,5 +51,6 @@
   "saveFailed": "保存失败，请稍后重试。",
   "tasksFailed": "Ping 任务加载失败。",
   "invalidSettings": "主题设置格式无效，配置未保存。",
-  "missingTheme": "无法确定当前主题，配置未保存。"
+  "missingTheme": "无法确定当前主题，配置未保存。",
+  "clearAll": "全部清除"
 }

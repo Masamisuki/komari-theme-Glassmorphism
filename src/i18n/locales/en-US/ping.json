@@ -51,5 +51,6 @@
   "saveFailed": "Could not save settings. Try again later.",
   "tasksFailed": "Could not load ping tasks.",
   "invalidSettings": "Settings were not saved because the theme settings format is invalid.",
-  "missingTheme": "Settings were not saved because the active theme could not be identified."
+  "missingTheme": "Settings were not saved because the active theme could not be identified.",
+  "clearAll": "Clear all"
 }
