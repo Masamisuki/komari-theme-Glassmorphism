@@ -12,6 +12,10 @@
 
 ## 当前任务
 
+- 状态：in-progress，2026-12-22 个人 fork 主题模式手动切换只管当次，版本 3.6.12 -> 3.6.13。
+- 范围：themeMode 不再持久化到 localStorage，首页手动切亮/暗只影响当前会话，刷新恢复后台默认（beijing 按北京时间 7-19 点自动）。
+- 验证：待 lint / build 与推送后 Actions / Release / Visual Regression 核对。
+
 - 状态：in-progress，2026-12-22 个人 fork Ping 配置全部清除按钮，版本 3.6.11 -> 3.6.12。
 - 范围：按服务器配置 Ping 任务弹窗，当前服务器/全局任务已选条数旁加「全部清除」按钮，一键清空当前选择（服务器清空后恢复全局任务），无已选时禁用；保存仍走原保存按钮。
 - 验证：待 lint / i18n / build 与推送后 Actions / Release / Visual Regression 核对。
