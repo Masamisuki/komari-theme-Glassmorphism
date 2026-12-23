@@ -916,22 +916,24 @@ watch(shouldRender, (visible) => {
 </script>
 
 <template>
-  <div ref="containerRef" class="realistic-earth-shell relative z-0 aspect-square w-full max-w-md mx-auto translate-y-1 md:translate-y-0 overflow-visible pointer-events-none">
-    <!-- Globe body, halo and meteors share one translated layer so their
+  <div class="relative w-full">
+    <div ref="containerRef" class="realistic-earth-shell relative z-0 aspect-square w-full max-w-md mx-auto translate-y-1 md:translate-y-0 overflow-visible pointer-events-none">
+      <!-- Globe body, halo and meteors share one translated layer so their
          coordinate systems stay aligned; the badge stays on the shell. -->
-    <div class="earth-body-layer absolute inset-0 md:-translate-y-7">
-      <div
-        ref="globeHostRef"
-        class="earth-globe-host absolute inset-0 z-10 w-full h-full select-none touch-auto pointer-events-auto cursor-grab active:cursor-grabbing"
-      />
+      <div class="earth-body-layer absolute inset-0 md:-translate-y-7">
+        <div
+          ref="globeHostRef"
+          class="earth-globe-host absolute inset-0 z-10 w-full h-full select-none touch-auto pointer-events-auto cursor-grab active:cursor-grabbing"
+        />
 
-      <EarthMeteorOverlay
-        :active="shouldRender"
-        :is-dark="appStore.isDark"
-        :reduced-motion="appStore.disablePageAnimation"
-        :get-targets="getMeteorTargets"
-        :get-occluder="getMeteorOccluder"
-      />
+        <EarthMeteorOverlay
+          :active="shouldRender"
+          :is-dark="appStore.isDark"
+          :reduced-motion="appStore.disablePageAnimation"
+          :get-targets="getMeteorTargets"
+          :get-occluder="getMeteorOccluder"
+        />
+      </div>
     </div>
 
     <div

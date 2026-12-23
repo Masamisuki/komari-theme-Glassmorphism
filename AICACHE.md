@@ -12,6 +12,10 @@
 
 ## 当前任务
 
+- 状态：in-progress，2026-12-23 个人 fork 徽章锚定地球栏左边缘，版本 3.6.15 -> 3.6.16。
+- 范围：realistic/cobe 地球外包一层全宽相对容器，徽章锚定栏左边缘 left-2，不随居中地球移动，横竖屏到实时上行卡片距离一致；地球尺寸不变。
+- 验证：待 lint / build 与推送后 Actions / Release 核对。
+
 - 状态：in-progress，2026-12-23 个人 fork 徽章位置横竖屏统一，版本 3.6.14 -> 3.6.15。
 - 范围：在线数徽章（realistic/cobe）所有宽度统一 left-2，横屏与竖屏到实时上行卡片距离一致。
 - 验证：待 lint / build 与推送后 Actions / Release 核对。

@@ -775,156 +775,158 @@ function onPointerUp(e: PointerEvent) {
 </script>
 
 <template>
-  <div ref="containerRef" class="cobe-earth-shell relative aspect-square w-full max-w-md mx-auto translate-y-1 md:translate-y-0">
-    <div
-      ref="stageRef"
-      class="cobe-globe-stage absolute inset-0 md:-translate-y-7"
-      data-visual-scale="1.18"
-      data-cobe-palette="orbital-ice"
-      data-cobe-visual="orbital-grid"
-      :data-ambient-light-count="AMBIENT_LIGHTS.length"
-      :data-cobe-theme="appStore.isDark ? 'dark' : 'light'"
-      tabindex="0"
-      aria-label="可旋转节点地球，可拖动或使用方向键查看"
-      @pointerdown="onPointerDown"
-      @pointermove="onPointerMove"
-      @pointerup="onPointerUp"
-      @pointercancel="onPointerUp"
-      @keydown="onKeyDown"
-    >
-      <div class="cobe-atmosphere" aria-hidden="true" />
-
-      <div class="cobe-starfield" aria-hidden="true">
-        <i
-          v-for="(star, index) in STAR_SPECKS"
-          :key="index"
-          :style="{
-            left: `${star.x}%`,
-            top: `${star.y}%`,
-            width: `${star.size}px`,
-            height: `${star.size}px`,
-            animationDelay: `${star.delay}s`,
-          }"
-        />
-      </div>
-
-      <canvas
-        ref="canvasRef"
-        class="earth-globe-canvas absolute inset-0 w-full h-full select-none touch-none cursor-grab active:cursor-grabbing"
-        @webglcontextlost.prevent="emit('renderError')"
-      />
-
-      <div class="cobe-light-wash" aria-hidden="true" />
-
-      <svg class="cobe-grid-layer" viewBox="0 0 100 100" aria-hidden="true">
-        <defs>
-          <clipPath id="cobe-grid-clip">
-            <circle cx="50" cy="50" r="47.2" />
-          </clipPath>
-          <linearGradient id="cobe-grid-stroke" x1="8" y1="12" x2="90" y2="88" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" />
-            <stop offset="52%" />
-            <stop offset="100%" />
-          </linearGradient>
-        </defs>
-        <g clip-path="url(#cobe-grid-clip)" class="cobe-grid-sphere">
-          <ellipse class="cobe-grid-line" cx="50" cy="50" rx="12" ry="47.2" />
-          <ellipse class="cobe-grid-line" cx="50" cy="50" rx="25" ry="47.2" />
-          <ellipse class="cobe-grid-line" cx="50" cy="50" rx="37" ry="47.2" />
-          <ellipse class="cobe-grid-line" cx="50" cy="50" rx="47.2" ry="47.2" />
-          <path class="cobe-grid-line" d="M 4 34 C 24 26 76 26 96 34" />
-          <path class="cobe-grid-line" d="M 2.8 43 C 24 38 76 38 97.2 43" />
-          <path class="cobe-grid-line cobe-grid-equator" d="M 2.8 50 C 24 48.5 76 48.5 97.2 50" />
-          <path class="cobe-grid-line" d="M 2.8 57 C 24 62 76 62 97.2 57" />
-          <path class="cobe-grid-line" d="M 4 66 C 24 74 76 74 96 66" />
-        </g>
-      </svg>
-
-      <svg
-        class="cobe-orbit-layer"
-        viewBox="0 0 100 100"
-        aria-hidden="true"
-        data-orbit-space="globe"
-        data-orbit-occlusion="front-hemisphere"
-      >
-        <defs>
-          <linearGradient id="cobe-orbit-cool" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" />
-            <stop offset="48%" />
-            <stop offset="100%" />
-          </linearGradient>
-          <linearGradient id="cobe-orbit-warm" x1="1" y1="0" x2="0" y2="1">
-            <stop offset="0%" />
-            <stop offset="54%" />
-            <stop offset="100%" />
-          </linearGradient>
-        </defs>
-        <path
-          v-for="orbit in COBE_ORBITS"
-          :key="`track-${orbit.id}`"
-          :ref="bindOrbitTrackRef(orbit.id)"
-          :class="`cobe-orbit-track cobe-orbit-track-${orbit.id}`"
-          :data-orbit-id="orbit.id"
-        />
-        <g
-          v-for="orbit in COBE_ORBITS"
-          :key="`planet-${orbit.id}`"
-          :ref="bindOrbitPlanetRef(orbit.id)"
-          :class="`cobe-orbit-spark cobe-orbit-particle-${orbit.tone}`"
-          :data-orbit-id="orbit.id"
-        >
-          <circle class="cobe-orbit-particle" :r="orbit.planetRadius" />
-          <line
-            class="cobe-orbit-spark-cross"
-            :x1="-orbit.crossRadius"
-            y1="0"
-            :x2="orbit.crossRadius"
-            y2="0"
-          />
-          <line
-            class="cobe-orbit-spark-cross"
-            x1="0"
-            :y1="-orbit.crossRadius"
-            x2="0"
-            :y2="orbit.crossRadius"
-          />
-        </g>
-      </svg>
-
-      <div class="cobe-starbursts" aria-hidden="true">
-        <i
-          v-for="star in STARBURSTS"
-          :key="`${star.x}-${star.y}`"
-          :class="`is-${star.tone}`"
-          :style="{
-            left: `${star.x}%`,
-            top: `${star.y}%`,
-            transform: `translate(-50%, -50%) scale(${star.size})`,
-            animationDelay: `${star.delay}s`,
-          }"
-        />
-      </div>
-
-      <EarthMeteorOverlay
-        ref="meteorOverlayRef"
-        :active="shouldRender"
-        :is-dark="appStore.isDark"
-        :reduced-motion="appStore.disablePageAnimation"
-        :get-targets="getMeteorTargets"
-        :get-occluder="getMeteorOccluder"
-      />
-
+  <div class="relative w-full">
+    <div ref="containerRef" class="cobe-earth-shell relative aspect-square w-full max-w-md mx-auto translate-y-1 md:translate-y-0">
       <div
-        v-for="label in cobeLabels"
-        :key="label.id"
-        :ref="bindLabelRef(label.id)"
-        :data-cluster-id="label.id"
-        class="absolute left-0 top-0 z-3 rounded-[0.18rem] transition-[opacity,filter] duration-300"
+        ref="stageRef"
+        class="cobe-globe-stage absolute inset-0 md:-translate-y-7"
+        data-visual-scale="1.18"
+        data-cobe-palette="orbital-ice"
+        data-cobe-visual="orbital-grid"
+        :data-ambient-light-count="AMBIENT_LIGHTS.length"
+        :data-cobe-theme="appStore.isDark ? 'dark' : 'light'"
+        tabindex="0"
+        aria-label="可旋转节点地球，可拖动或使用方向键查看"
+        @pointerdown="onPointerDown"
+        @pointermove="onPointerMove"
+        @pointerup="onPointerUp"
+        @pointercancel="onPointerUp"
+        @keydown="onKeyDown"
       >
-        <img
-          :src="`/images/flags/${label.code}.svg`" :alt="label.code"
-          class="cobe-flag block size-5 rounded-[0.18rem]"
+        <div class="cobe-atmosphere" aria-hidden="true" />
+
+        <div class="cobe-starfield" aria-hidden="true">
+          <i
+            v-for="(star, index) in STAR_SPECKS"
+            :key="index"
+            :style="{
+              left: `${star.x}%`,
+              top: `${star.y}%`,
+              width: `${star.size}px`,
+              height: `${star.size}px`,
+              animationDelay: `${star.delay}s`,
+            }"
+          />
+        </div>
+
+        <canvas
+          ref="canvasRef"
+          class="earth-globe-canvas absolute inset-0 w-full h-full select-none touch-none cursor-grab active:cursor-grabbing"
+          @webglcontextlost.prevent="emit('renderError')"
+        />
+
+        <div class="cobe-light-wash" aria-hidden="true" />
+
+        <svg class="cobe-grid-layer" viewBox="0 0 100 100" aria-hidden="true">
+          <defs>
+            <clipPath id="cobe-grid-clip">
+              <circle cx="50" cy="50" r="47.2" />
+            </clipPath>
+            <linearGradient id="cobe-grid-stroke" x1="8" y1="12" x2="90" y2="88" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" />
+              <stop offset="52%" />
+              <stop offset="100%" />
+            </linearGradient>
+          </defs>
+          <g clip-path="url(#cobe-grid-clip)" class="cobe-grid-sphere">
+            <ellipse class="cobe-grid-line" cx="50" cy="50" rx="12" ry="47.2" />
+            <ellipse class="cobe-grid-line" cx="50" cy="50" rx="25" ry="47.2" />
+            <ellipse class="cobe-grid-line" cx="50" cy="50" rx="37" ry="47.2" />
+            <ellipse class="cobe-grid-line" cx="50" cy="50" rx="47.2" ry="47.2" />
+            <path class="cobe-grid-line" d="M 4 34 C 24 26 76 26 96 34" />
+            <path class="cobe-grid-line" d="M 2.8 43 C 24 38 76 38 97.2 43" />
+            <path class="cobe-grid-line cobe-grid-equator" d="M 2.8 50 C 24 48.5 76 48.5 97.2 50" />
+            <path class="cobe-grid-line" d="M 2.8 57 C 24 62 76 62 97.2 57" />
+            <path class="cobe-grid-line" d="M 4 66 C 24 74 76 74 96 66" />
+          </g>
+        </svg>
+
+        <svg
+          class="cobe-orbit-layer"
+          viewBox="0 0 100 100"
+          aria-hidden="true"
+          data-orbit-space="globe"
+          data-orbit-occlusion="front-hemisphere"
         >
+          <defs>
+            <linearGradient id="cobe-orbit-cool" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" />
+              <stop offset="48%" />
+              <stop offset="100%" />
+            </linearGradient>
+            <linearGradient id="cobe-orbit-warm" x1="1" y1="0" x2="0" y2="1">
+              <stop offset="0%" />
+              <stop offset="54%" />
+              <stop offset="100%" />
+            </linearGradient>
+          </defs>
+          <path
+            v-for="orbit in COBE_ORBITS"
+            :key="`track-${orbit.id}`"
+            :ref="bindOrbitTrackRef(orbit.id)"
+            :class="`cobe-orbit-track cobe-orbit-track-${orbit.id}`"
+            :data-orbit-id="orbit.id"
+          />
+          <g
+            v-for="orbit in COBE_ORBITS"
+            :key="`planet-${orbit.id}`"
+            :ref="bindOrbitPlanetRef(orbit.id)"
+            :class="`cobe-orbit-spark cobe-orbit-particle-${orbit.tone}`"
+            :data-orbit-id="orbit.id"
+          >
+            <circle class="cobe-orbit-particle" :r="orbit.planetRadius" />
+            <line
+              class="cobe-orbit-spark-cross"
+              :x1="-orbit.crossRadius"
+              y1="0"
+              :x2="orbit.crossRadius"
+              y2="0"
+            />
+            <line
+              class="cobe-orbit-spark-cross"
+              x1="0"
+              :y1="-orbit.crossRadius"
+              x2="0"
+              :y2="orbit.crossRadius"
+            />
+          </g>
+        </svg>
+
+        <div class="cobe-starbursts" aria-hidden="true">
+          <i
+            v-for="star in STARBURSTS"
+            :key="`${star.x}-${star.y}`"
+            :class="`is-${star.tone}`"
+            :style="{
+              left: `${star.x}%`,
+              top: `${star.y}%`,
+              transform: `translate(-50%, -50%) scale(${star.size})`,
+              animationDelay: `${star.delay}s`,
+            }"
+          />
+        </div>
+
+        <EarthMeteorOverlay
+          ref="meteorOverlayRef"
+          :active="shouldRender"
+          :is-dark="appStore.isDark"
+          :reduced-motion="appStore.disablePageAnimation"
+          :get-targets="getMeteorTargets"
+          :get-occluder="getMeteorOccluder"
+        />
+
+        <div
+          v-for="label in cobeLabels"
+          :key="label.id"
+          :ref="bindLabelRef(label.id)"
+          :data-cluster-id="label.id"
+          class="absolute left-0 top-0 z-3 rounded-[0.18rem] transition-[opacity,filter] duration-300"
+        >
+          <img
+            :src="`/images/flags/${label.code}.svg`" :alt="label.code"
+            class="cobe-flag block size-5 rounded-[0.18rem]"
+          >
+        </div>
       </div>
     </div>
 
