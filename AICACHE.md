@@ -12,6 +12,10 @@
 
 ## 当前任务
 
+- 状态：in-progress，2026-12-23 个人 fork 首页卡片厂商图标，版本 3.6.16 -> 3.6.17。
+- 范围：卡片名字旁显示厂商图标；节点名自动匹配（WAWO/NewNB/NexRoute/PPFlight/Cloudnium 内置官网图标 data URI，大厂走 Iconify）；标签 provider:<厂商> 手动指定、provider:none 隐藏，标签不显示在卡片上。用户本地测试确认（NewNB 图标已按官网黑底白 N 修正）。
+- 验证：lint / build 通过，用户实测无问题；待推送后 Actions / Release 核对。
+
 - 状态：in-progress，2026-12-23 个人 fork 徽章锚定地球栏左边缘，版本 3.6.15 -> 3.6.16。
 - 范围：realistic/cobe 地球外包一层全宽相对容器，徽章锚定栏左边缘 left-2，不随居中地球移动，横竖屏到实时上行卡片距离一致；地球尺寸不变。
 - 验证：待 lint / build 与推送后 Actions / Release 核对。

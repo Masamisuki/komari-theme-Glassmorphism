@@ -14,6 +14,7 @@ import { useAppStore } from '@/stores/app'
 import { formatBytesPerSecondWithConfig, formatBytesWithConfig, formatDateTime, getStatus, getUptimeDays } from '@/utils/helper'
 import { getDiskPercentage, getMemoryPercentage, getTrafficUsed, getTrafficUsedPercentage, hasTrafficLimit } from '@/utils/nodeMetricsHelper'
 import { getOSImage, getOSName } from '@/utils/osImageHelper'
+import { resolveNodeProviderIcon } from '@/utils/providerInfo'
 import { getRegionCode, getRegionDisplayName } from '@/utils/regionHelper'
 import { formatCurrencyValue, formatPriceWithCycle, getDaysUntilExpired, getExpireStatus, getRemainingValue, isFreePrice, parseTags } from '@/utils/tagHelper'
 
@@ -178,7 +179,8 @@ const remainingInfoTags = computed<RemainingInfoTag[]>(() => {
   return items
 })
 
-const customTags = computed(() => parseTags(props.node.tags).map(tag => tag.text))
+const customTags = computed(() => parseTags(props.node.tags).map(tag => tag.text).filter(text => !text.toLowerCase().startsWith('provider:')))
+const providerIcon = computed(() => resolveNodeProviderIcon(props.node.name, props.node.tags))
 
 // 卡片国旗与地球落点共用同一份 IP 查询结果，避免两边显示不同国家。
 const displayCountryCode = useNodeDisplayCountry(() => props.node)
@@ -221,7 +223,24 @@ function hasFlag(): boolean {
             :class="props.node.online ? 'bg-success' : 'bg-destructive'"
           />
         </div>
-        <span class="text-sm font-bold flex-1 min-w-0 truncate">{{ props.node.name }}</span>
+        <span class="text-sm font-bold min-w-0 truncate">{{ props.node.name }}</span>
+        <Icon
+          v-if="providerIcon && !providerIcon.icon.startsWith('data:')"
+          :icon="providerIcon.icon"
+          width="16"
+          height="16"
+          class="shrink-0"
+          :title="providerIcon.name"
+        />
+        <img
+          v-else-if="providerIcon"
+          :src="providerIcon.icon"
+          :alt="providerIcon.name"
+          :title="providerIcon.name"
+          class="size-4 shrink-0 rounded-[3px] object-contain"
+          loading="lazy"
+        >
+        <span class="flex-1" />
         <DataTooltip
           v-if="nodeMessage"
           :content="nodeMessageTooltip"
