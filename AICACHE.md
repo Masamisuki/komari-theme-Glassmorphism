@@ -12,6 +12,10 @@
 
 ## 当前任务
 
+- 状态：in-progress，2026-12-23 个人 fork 竖屏徽章重叠修复，版本 3.6.13 -> 3.6.14。
+- 范围：在线数徽章（realistic/cobe）窄屏 left-2 不再探出地球左边缘压总览卡，lg 以上保持 -left-2 原位。
+- 验证：待 lint / build 与推送后 Actions / Release / Visual Regression 核对。
+
 - 状态：in-progress，2026-12-22 个人 fork 主题模式手动切换只管当次，版本 3.6.12 -> 3.6.13。
 - 范围：themeMode 不再持久化到 localStorage，首页手动切亮/暗只影响当前会话，刷新恢复后台默认（beijing 按北京时间 7-19 点自动）。
 - 验证：待 lint / build 与推送后 Actions / Release / Visual Regression 核对。
