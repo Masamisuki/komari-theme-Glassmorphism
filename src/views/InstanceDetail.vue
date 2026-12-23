@@ -5,6 +5,7 @@ import type { CurrencyCode } from '@/utils/financeHelper'
 import { Icon } from '@iconify/vue'
 import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import ProviderIcon from '@/components/ProviderIcon.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { CardX } from '@/components/ui/card-x'
@@ -407,6 +408,7 @@ watch(data, () => {
             <h1 class="min-w-0 truncate text-lg font-bold tracking-tight sm:text-xl">
               {{ data.name }}
             </h1>
+            <ProviderIcon :name="data.name" :tags="data.tags" :size="18" />
             <Badge :variant="data.online ? 'default' : 'destructive'" class="shrink-0 !rounded-md text-[11px]">
               {{ data.online ? '在线' : '离线' }}
             </Badge>

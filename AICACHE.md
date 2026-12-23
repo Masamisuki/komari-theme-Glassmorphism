@@ -12,6 +12,10 @@
 
 ## 当前任务
 
+- 状态：in-progress，2026-12-23 个人 fork 厂商图标补齐列表/详情与标签隐藏，版本 3.6.17 -> 3.6.18。
+- 范围：抽 ProviderIcon 组件，卡片/列表视图/详情页标题都显示；provider: 标签在 parseTags 统一过滤，所有表面隐藏。
+- 验证：待 lint / build 与推送后 Actions / Release 核对。
+
 - 状态：in-progress，2026-12-23 个人 fork 首页卡片厂商图标，版本 3.6.16 -> 3.6.17。
 - 范围：卡片名字旁显示厂商图标；节点名自动匹配（WAWO/NewNB/NexRoute/PPFlight/Cloudnium 内置官网图标 data URI，大厂走 Iconify）；标签 provider:<厂商> 手动指定、provider:none 隐藏，标签不显示在卡片上。用户本地测试确认（NewNB 图标已按官网黑底白 N 修正）。
 - 验证：lint / build 通过，用户实测无问题；待推送后 Actions / Release 核对。

@@ -5,6 +5,7 @@ import { Icon } from '@iconify/vue'
 import { useVirtualList } from '@vueuse/core'
 import { computed, ref, TransitionGroup, watch } from 'vue'
 import NodePingListCell from '@/components/NodePingListCell.vue'
+import ProviderIcon from '@/components/ProviderIcon.vue'
 import TrafficProgress from '@/components/TrafficProgress.vue'
 import { Badge } from '@/components/ui/badge'
 import { DataTooltip } from '@/components/ui/data-tooltip'
@@ -435,6 +436,7 @@ function buildNodeMetadataItems(node: NodeData): NodeMetadataItem[] {
                       :alt="getRegionAltText(node.region)" class="size-5 rounded-sm shrink-0"
                     >
                     <span class="truncate">{{ node.name }}</span>
+                    <ProviderIcon :name="node.name" :tags="node.tags" :size="14" />
                     <button
                       type="button"
                       class="inline-flex size-5 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-slate-500/10 hover:text-amber-500"
