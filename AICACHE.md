@@ -12,6 +12,10 @@
 
 ## 当前任务
 
+- 状态：in-progress，2026-12-23 个人 fork 徽章位置横竖屏统一，版本 3.6.14 -> 3.6.15。
+- 范围：在线数徽章（realistic/cobe）所有宽度统一 left-2，横屏与竖屏到实时上行卡片距离一致。
+- 验证：待 lint / build 与推送后 Actions / Release 核对。
+
 - 状态：in-progress，2026-12-23 个人 fork 竖屏徽章重叠修复，版本 3.6.13 -> 3.6.14。
 - 范围：在线数徽章（realistic/cobe）窄屏 left-2 不再探出地球左边缘压总览卡，lg 以上保持 -left-2 原位。
 - 验证：待 lint / build 与推送后 Actions / Release / Visual Regression 核对。
