@@ -56,26 +56,6 @@ export type HomeQuickControlKey
     | 'highLoad'
     | 'expiring'
 
-export type DetailMetricCardKey
-  = | 'nodePrice'
-    | 'monthlyCost'
-    | 'remainingTime'
-    | 'remainingValue'
-    | 'cpuUsage'
-    | 'gpuUsage'
-    | 'memoryUsage'
-    | 'swapUsage'
-    | 'diskUsage'
-    | 'load'
-    | 'temperature'
-    | 'processes'
-    | 'connections'
-    | 'uptime'
-    | 'uploadSpeed'
-    | 'downloadSpeed'
-    | 'totalTraffic'
-    | 'trafficQuota'
-
 export type NodeListMetadataField
   = | 'provider'
     | 'region'
@@ -86,7 +66,6 @@ export type NodeListMetadataField
 
 type GeneralCardPreset = 'official' | 'basic' | 'ops' | 'resource' | 'finance' | 'traffic' | 'gpu' | 'asset' | 'full' | 'custom'
 type HomeQuickControlPreset = 'basic' | 'traffic' | 'ops' | 'full' | 'custom'
-type DetailMetricCardPreset = 'finance' | 'status' | 'resource' | 'network' | 'gpu' | 'full' | 'custom'
 type ChartDashboardPreset = 'all' | 'compact' | 'resource' | 'network' | 'gpu' | 'latency' | 'ops' | 'full' | 'custom'
 
 type NodeViewMode = 'card' | 'list'
@@ -263,31 +242,6 @@ const ALL_CHART_DASHBOARD_CARDS = [
   'pingLoss',
 ] as const satisfies readonly ChartDashboardCardKey[]
 
-const DEFAULT_DETAIL_METRIC_CARD_ORDER: DetailMetricCardKey[] = [
-  'nodePrice',
-  'monthlyCost',
-  'remainingTime',
-  'remainingValue',
-]
-
-const ALL_DETAIL_METRIC_CARD_KEYS = [
-  ...DEFAULT_DETAIL_METRIC_CARD_ORDER,
-  'cpuUsage',
-  'gpuUsage',
-  'memoryUsage',
-  'swapUsage',
-  'diskUsage',
-  'load',
-  'temperature',
-  'processes',
-  'connections',
-  'uptime',
-  'uploadSpeed',
-  'downloadSpeed',
-  'totalTraffic',
-  'trafficQuota',
-] as const satisfies readonly DetailMetricCardKey[]
-
 const ALL_NODE_LIST_METADATA_FIELDS = [
   ...DEFAULT_NODE_LIST_METADATA_FIELDS,
   'tags',
@@ -364,16 +318,6 @@ const HOME_QUICK_CONTROL_PRESETS: Record<HomeQuickControlPreset, HomeQuickContro
   custom: DEFAULT_HOME_QUICK_CONTROL_ORDER,
 }
 
-const DETAIL_METRIC_CARD_PRESETS: Record<DetailMetricCardPreset, DetailMetricCardKey[]> = {
-  finance: ['nodePrice', 'monthlyCost', 'remainingTime', 'remainingValue', 'totalTraffic', 'trafficQuota', 'uptime', 'connections'],
-  status: ['cpuUsage', 'memoryUsage', 'diskUsage', 'load', 'temperature', 'uptime', 'processes', 'connections'],
-  resource: ['cpuUsage', 'gpuUsage', 'memoryUsage', 'swapUsage', 'diskUsage', 'load', 'temperature', 'processes', 'connections', 'uptime', 'uploadSpeed', 'downloadSpeed'],
-  network: ['uploadSpeed', 'downloadSpeed', 'totalTraffic', 'trafficQuota', 'connections', 'processes', 'uptime', 'remainingTime'],
-  gpu: ['gpuUsage', 'cpuUsage', 'memoryUsage', 'temperature', 'load', 'processes', 'connections', 'uptime'],
-  full: ['nodePrice', 'monthlyCost', 'remainingTime', 'remainingValue', 'cpuUsage', 'gpuUsage', 'memoryUsage', 'swapUsage', 'diskUsage', 'load', 'temperature', 'processes', 'connections', 'uploadSpeed', 'downloadSpeed', 'totalTraffic'],
-  custom: DEFAULT_DETAIL_METRIC_CARD_ORDER,
-}
-
 const CHART_DASHBOARD_PRESETS: Record<ChartDashboardPreset, ChartDashboardCardKey[]> = {
   all: DEFAULT_CHART_DASHBOARD_CARDS,
   compact: ['cpu', 'memory', 'network'],
@@ -419,28 +363,6 @@ const GENERAL_CARD_LABEL_ALIASES: Record<string, GeneralCardKey> = {
   虚拟化分布: 'virtualizationDistribution',
   月费用估算: 'monthlyCost',
   年费用估算: 'yearlyCost',
-}
-
-const DETAIL_METRIC_CARD_SLOT_COUNT = 8
-const DETAIL_METRIC_CARD_LABEL_ALIASES: Record<string, DetailMetricCardKey> = {
-  节点价格: 'nodePrice',
-  月均支出: 'monthlyCost',
-  剩余时间: 'remainingTime',
-  剩余价值: 'remainingValue',
-  CPU使用率: 'cpuUsage',
-  GPU使用率: 'gpuUsage',
-  内存使用率: 'memoryUsage',
-  交换内存使用率: 'swapUsage',
-  硬盘使用率: 'diskUsage',
-  系统负载: 'load',
-  系统温度: 'temperature',
-  进程数: 'processes',
-  连接数: 'connections',
-  运行时间: 'uptime',
-  实时上行: 'uploadSpeed',
-  实时下行: 'downloadSpeed',
-  累计流量: 'totalTraffic',
-  流量配额: 'trafficQuota',
 }
 
 const CHART_DASHBOARD_SLOT_COUNT = 7
@@ -502,10 +424,6 @@ function isGeneralCardKey(value: string): value is GeneralCardKey {
   return (ALL_GENERAL_CARD_KEYS as readonly string[]).includes(value)
 }
 
-function isDetailMetricCardKey(value: string): value is DetailMetricCardKey {
-  return (ALL_DETAIL_METRIC_CARD_KEYS as readonly string[]).includes(value)
-}
-
 function isHomeQuickControlKey(value: string): value is HomeQuickControlKey {
   return (ALL_HOME_QUICK_CONTROL_KEYS as readonly string[]).includes(value)
 }
@@ -531,29 +449,6 @@ function parseGeneralCardSlots(settings: ThemeSettings): GeneralCardKey[] {
     const key = isGeneralCardKey(normalized)
       ? normalized
       : GENERAL_CARD_LABEL_ALIASES[normalized]
-    if (!key || seenKeys.has(key))
-      continue
-
-    keys.push(key)
-    seenKeys.add(key)
-  }
-
-  return keys
-}
-
-function parseDetailMetricCardSlots(settings: ThemeSettings): DetailMetricCardKey[] {
-  const keys: DetailMetricCardKey[] = []
-  const seenKeys = new Set<DetailMetricCardKey>()
-
-  for (let index = 1; index <= DETAIL_METRIC_CARD_SLOT_COUNT; index += 1) {
-    const value = settings[`detailMetricCardSlot${index}`]
-    if (typeof value !== 'string')
-      continue
-
-    const normalized = value.trim()
-    const key = isDetailMetricCardKey(normalized)
-      ? normalized
-      : DETAIL_METRIC_CARD_LABEL_ALIASES[normalized]
     if (!key || seenKeys.has(key))
       continue
 
@@ -1005,22 +900,6 @@ const useAppStore = defineStore('app', () => {
   const threeNetPingTaskIds = computed(() => parsePingTaskIds(themeSettings.value.threeNetPingTaskIds))
   const threeNetPingNodeTaskBindings = computed(() => parseNodePingBindings(themeSettings.value.threeNetPingNodeTaskBindings))
 
-  const detailMetricCardOrder = computed<DetailMetricCardKey[]>(() => {
-    const settings = themeSettings.value
-    const preset = themePresets.detailMetricCardPreset.parse(settings.detailMetricCardPreset)
-    if (preset !== 'custom')
-      return [...DETAIL_METRIC_CARD_PRESETS[preset]]
-
-    const advancedKeys = typeof settings.detailMetricCardKeys === 'string'
-      ? settings.detailMetricCardKeys.trim()
-      : ''
-    if (advancedKeys)
-      return parseKeyList(advancedKeys, isDetailMetricCardKey, DEFAULT_DETAIL_METRIC_CARD_ORDER)
-
-    const slotKeys = parseDetailMetricCardSlots(settings)
-    return slotKeys.length > 0 ? slotKeys : [...DEFAULT_DETAIL_METRIC_CARD_ORDER]
-  })
-
   const offlineNodesLast = computed<boolean>(() => readBooleanSetting(themeSettings.value, 'offlineNodesLast', false))
 
   const homeHighLoadThreshold = computed<number>(() => readNumberSetting(themeSettings.value, 'homeHighLoadThreshold', 80, 1, 100))
@@ -1238,7 +1117,6 @@ const useAppStore = defineStore('app', () => {
     groupNodeCountEnabled,
     threeNetPingTaskIds,
     threeNetPingNodeTaskBindings,
-    detailMetricCardOrder,
     offlineNodesLast,
     homeHighLoadThreshold,
     homeTrafficWarningThreshold,

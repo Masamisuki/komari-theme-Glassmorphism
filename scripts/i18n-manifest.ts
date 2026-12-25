@@ -39,7 +39,6 @@ const sectionByFirstField: Record<string, string> = {
   generalCardPreset: 'overviewCards',
   homeToolsEnabled: 'privacy',
   groupNodeCountEnabled: 'nodes',
-  detailMetricCardPreset: 'detailCards',
   gpuChartEnabled: 'charts',
   backgroundEnabled: 'background',
 }

@@ -24,7 +24,6 @@ const legacyPresets = {
   colorVisionMode: '标准',
   generalCardPreset: '基础',
   homeQuickControlPreset: '完整',
-  detailMetricCardPreset: '财务',
   chartDashboardPreset: '默认',
 }
 const englishAliases = {
@@ -32,7 +31,6 @@ const englishAliases = {
   colorVisionMode: 'default',
   generalCardPreset: 'basic',
   homeQuickControlPreset: 'full',
-  detailMetricCardPreset: 'finance',
   chartDashboardPreset: 'all',
 }
 
@@ -133,7 +131,7 @@ for (const adminLanguage of ['zh-CN', 'en-US']) {
 
   test(`${adminLanguage} admin translates stored preset buttons after review`, async ({ page }) => {
     const chinese = adminLanguage === 'zh-CN'
-    const presets = { ...legacyPresets, glassColorPreset: '午夜', detailMetricCardPreset: '综合', chartDashboardPreset: '精简' }
+    const presets = { ...legacyPresets, glassColorPreset: '午夜', chartDashboardPreset: '精简' }
     const options = await openAdmin(page, adminLanguage, { ...presets, statusPageLanguage: chinese ? 'en-US' : 'zh-CN' })
     await expect(page.getByRole('button', { name: '完整', exact: true })).toBeVisible()
     if (officialDist)
@@ -147,12 +145,12 @@ for (const adminLanguage of ['zh-CN', 'en-US']) {
     options.themeSettingsOverrides!.alertTitle = '完整'
     await apply.click()
     await expect(page.getByRole('status')).toContainText(chinese ? '均为最新' : 'up to date')
-    const updated = ['Midnight', 'Standard', 'Basic', 'Full', 'Combined', 'Compact']
+    const updated = ['Midnight', 'Standard', 'Basic', 'Full', 'Compact']
     expect(options.themeSettingsOverrides).toMatchObject({ alertTitle: '完整', statusPageLanguage: chinese ? 'en-US' : 'zh-CN' })
     await page.getByRole('link', { name: chinese ? '返回主题设置' : 'Back to theme settings' }).click()
     for (const label of updated)
       await expect(page.getByRole('button', { name: label, exact: true })).toBeVisible()
-    await expect(page.getByRole('button', { name: /^(完整|基础|综合|午夜|标准|精简)$/ })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /^(完整|基础|午夜|标准|精简)$/ })).toHaveCount(0)
     await page.getByRole('button', { name: 'Full', exact: true }).scrollIntoViewIfNeeded()
     await page.screenshot({ path: `test-results/preset-labels-${officialDist ? 'official' : 'bundled'}-${adminLanguage}.png`, animations: 'disabled' })
   })
@@ -241,7 +239,7 @@ test('saved English aliases and original Chinese presets produce the same dashbo
   }
   const saved = await readDashboard(legacyPresets)
   expect(await readDashboard(englishAliases)).toEqual(saved)
-  expect(await readDashboard({ glassColorPreset: 'Emerald', colorVisionMode: 'Standard', generalCardPreset: 'Basic', homeQuickControlPreset: 'Full', detailMetricCardPreset: 'Finance', chartDashboardPreset: 'Default' })).toEqual(saved)
+  expect(await readDashboard({ glassColorPreset: 'Emerald', colorVisionMode: 'Standard', generalCardPreset: 'Basic', homeQuickControlPreset: 'Full', chartDashboardPreset: 'Default' })).toEqual(saved)
 })
 
 function languageControl(page: Page) {

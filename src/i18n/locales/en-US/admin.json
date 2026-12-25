@@ -18,9 +18,8 @@
     "overviewCards": "03 · Dashboard overview cards",
     "privacy": "04 · Advanced tools and privacy",
     "nodes": "05 · Node cards, lists and quick controls",
-    "detailCards": "06 · Node detail cards",
-    "charts": "07 · Node detail charts",
-    "background": "08 · Custom background"
+    "charts": "06 · Node detail charts",
+    "background": "07 · Custom background"
   },
   "fields": {
     "statusPageLanguage": {
@@ -198,14 +197,6 @@
     "diskPredictionThresholdDays": {
       "name": "Disk space warning (days)",
       "help": "Warn on node cards and detail charts when the estimated time until the disk fills up is at or below this many days (1–3650)."
-    },
-    "detailMetricCardPreset": {
-      "name": "Node detail card preset",
-      "help": "Finance, Status, Network and GPU each include 8 cards. Resources includes 12 and Combined includes 16. Select Custom to use the keys below. Each row fits four cards on wide screens, three on medium screens and two on phones."
-    },
-    "detailMetricCardKeys": {
-      "name": "Custom node detail card keys",
-      "help": "Separate keys with commas, spaces or line breaks. Use nodePrice (node price), monthlyCost (average monthly cost), remainingTime (time left), remainingValue (remaining value), cpuUsage (CPU usage), gpuUsage (GPU usage), memoryUsage (RAM usage), swapUsage (swap usage), diskUsage (disk usage), load (system load), temperature (system temperature), processes (process count), connections (connection count), uptime (uptime), uploadSpeed (live upload), downloadSpeed (live download), totalTraffic (cumulative traffic) or trafficQuota (traffic quota)."
     },
     "gpuChartEnabled": {
       "name": "Show GPU charts",

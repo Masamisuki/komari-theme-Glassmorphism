@@ -12,6 +12,10 @@
 
 ## 当前任务
 
+- 状态：in-progress，2026-12-25 个人 fork 删除详情页顶部指标卡组及设置入口，版本 3.6.18 -> 3.6.19。
+- 范围：删除可配置指标卡（价格/月均/剩余时间/剩余价值/累计流量/流量配额/运行时间/连接数等）渲染与计算，删除 detailMetricCardPreset/detailMetricCardKeys 设置、store 解析、preset、admin i18n 与相关测试断言；硬件/系统/存储/网络信息与延迟/负载图不动。
+- 验证：待 lint / i18n / build / 视觉测试与推送后 Actions / Release 核对。
+
 - 状态：in-progress，2026-12-23 个人 fork 厂商图标补齐列表/详情与标签隐藏，版本 3.6.17 -> 3.6.18。
 - 范围：抽 ProviderIcon 组件，卡片/列表视图/详情页标题都显示；provider: 标签在 parseTags 统一过滤，所有表面隐藏。
 - 验证：待 lint / build 与推送后 Actions / Release 核对。

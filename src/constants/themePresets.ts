@@ -47,15 +47,6 @@ export const themePresets = {
     ['full', 'Full', '完整'],
     ['custom', 'Custom', '自定义'],
   ], 'full'),
-  detailMetricCardPreset: preset([
-    ['finance', 'Finance', '财务'],
-    ['status', 'Status', '状态'],
-    ['resource', 'Resources', '资源'],
-    ['network', 'Network', '网络'],
-    ['gpu', 'GPU', 'GPU'],
-    ['full', 'Combined', '综合'],
-    ['custom', 'Custom', '自定义'],
-  ], 'finance'),
   chartDashboardPreset: preset([
     ['all', 'Default', '默认'],
     ['compact', 'Compact', '精简'],

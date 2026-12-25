@@ -143,7 +143,7 @@ test('free node pricing stays semantic across home and finance', async ({ page }
 
   await page.goto(`/instance/${freeNodeUuid}`)
   await expect(page.getByText('硬件信息', { exact: true })).toBeVisible()
-  await expect(page.getByText('节点价格', { exact: true })).toBeVisible()
+  await expect(page.getByText('节点价格', { exact: true })).toHaveCount(0)
 })
 
 test('detail light desktop', async ({ page }) => {
