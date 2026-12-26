@@ -1,5 +1,5 @@
 import type { NodeData } from '@/stores/nodes'
-import { locale, t } from '@/i18n'
+import { locale } from '@/i18n'
 import { isFreeNode } from '@/utils/tagHelper'
 
 export type CurrencyCode = 'CNY' | 'USD' | 'HKD' | 'EUR' | 'GBP' | 'JPY' | 'RUB' | 'CHF' | 'INR' | 'VND' | 'THB' | 'CAD'
@@ -435,23 +435,22 @@ export function getPriceCNY(node: NodeData, exchangeRates: ExchangeRates): numbe
 }
 
 async function fetchExchangeRates(): Promise<ExchangeRates | null> {
-  for (const api of EXCHANGE_RATE_APIS) {
-    try {
+  // 两家并行竞速，谁先返回有效汇率用谁，不再串行各等 5 秒
+  try {
+    return await Promise.any(EXCHANGE_RATE_APIS.map(async (api) => {
       const response = await fetchWithTimeout(api.url)
       if (!response.ok)
-        continue
-
+        throw new Error(`Exchange rate request failed: ${response.status}`)
       const data = await safeJson(response)
       const rates = sanitizeExchangeRates(api.parse(data))
-      if (rates)
-        return rates
-    }
-    catch (error) {
-      console.warn(t('detail.ratesFailed', { url: api.url }), error)
-    }
+      if (!rates)
+        throw new Error('Exchange rate payload invalid')
+      return rates
+    }))
   }
-
-  return null
+  catch {
+    return null
+  }
 }
 
 async function fetchWithTimeout(url: string, timeoutMs = 5000): Promise<Response> {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { NodeData } from '@/stores/nodes'
-import { computed, defineAsyncComponent, onErrorCaptured, ref, useAttrs, watch } from 'vue'
+import { computed, defineAsyncComponent, onErrorCaptured, onMounted, ref, useAttrs, watch } from 'vue'
 import { useAppStore } from '@/stores/app'
 import { supportsGlobeRenderer } from '@/utils/globeCapability'
 
@@ -35,8 +35,17 @@ const effectiveRenderer = computed(() => {
 watch(effectiveRenderer, renderer => emit('rendererChange', renderer), { immediate: true })
 const components = { realistic: NodeEarthRealisticGlobe, cobe: NodeEarthCobeGlobe, tiled: NodeEarthTiledMap }
 const earthComponent = computed(() => components[effectiveRenderer.value])
+
+// 地球渲染包（three/globe.gl 约 2MB）延后加载，先让节点卡片与延迟面板拿到带宽
+const globeReady = ref(false)
+onMounted(() => {
+  window.setTimeout(() => {
+    globeReady.value = true
+  }, 600)
+})
 </script>
 
 <template>
-  <component :is="earthComponent" v-bind="attrs" :nodes="props.nodes" @render-error="failed = true" />
+  <component :is="earthComponent" v-if="globeReady" v-bind="attrs" :nodes="props.nodes" @render-error="failed = true" />
+  <div v-else v-bind="attrs" aria-hidden="true" />
 </template>

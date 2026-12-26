@@ -42,6 +42,10 @@ async function retryConnection(): Promise<void> {
 }
 
 onMounted(async () => {
+  // 首页 chunk 与启动接口并行下载，避免接口返回后才开始拉 HomeView/卡片代码的串行等待
+  void import('@/views/HomeView.vue')
+  void import('@/components/NodeCard.vue')
+  void import('@/components/NodeGeneralCards.vue')
   try {
     await initApp()
     await nextTick()

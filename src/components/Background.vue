@@ -122,6 +122,9 @@ function handleVideoError() {
   hasError.value = true
 }
 
+let firstBackgroundLoad = true
+let backgroundLoadTimer: number | undefined
+
 watch([showBackground, currentUrl, backgroundType], ([enabled, url, type]) => {
   if (!enabled || !url) {
     resetBackgroundState()
@@ -129,7 +132,15 @@ watch([showBackground, currentUrl, backgroundType], ([enabled, url, type]) => {
   }
 
   if (type === 'image') {
-    loadImage(url)
+    // 首屏先让节点数据/延迟面板走，随机壁纸（约 700KB）延后加载不抢带宽
+    if (firstBackgroundLoad) {
+      firstBackgroundLoad = false
+      window.clearTimeout(backgroundLoadTimer)
+      backgroundLoadTimer = window.setTimeout(loadImage, 900, url)
+    }
+    else {
+      loadImage(url)
+    }
   }
   else if (type === 'video') {
     clearImageLoader()

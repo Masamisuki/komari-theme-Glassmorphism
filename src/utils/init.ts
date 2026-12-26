@@ -118,9 +118,10 @@ class InitManager {
       },
     )
 
-    const [, , nodesResult] = await Promise.allSettled([
+    // 用户信息不挡首屏：登录态回来后各 watcher 会自行补齐私有功能
+    void this.fetchUserInfo()
+    const [, nodesResult] = await Promise.allSettled([
       this.fetchPublicSettings(),
-      this.fetchUserInfo(),
       nodesPromise,
     ])
 

@@ -1,12 +1,15 @@
 /**
- * Iconify 集合预注册（可选）
+ * Iconify 图标离线子集
  *
- * 默认行为：`<Icon icon="icon-park-outline:sun" />` 在未注册集合时
- * 会从 https://api.iconify.design 按需拉取单个图标 SVG（带浏览器缓存）。
- *
- * 此函数保留作为未来扩展入口；当前不做预注册，避免把整个
- * 图标集合（每个 1MB+）打进首屏 bundle。
+ * 主题用到的图标（146 个）已打包进 src/assets/iconify-subset.json 并在启动时
+ * 注册，首屏不再向 https://api.iconify.design 发请求——出口被限流时图标 CDN
+ * 会和面板接口抢连接、拖慢整页。子集外的图标仍走 @iconify/vue 默认 CDN 回退。
+ * 新增图标后需重新生成子集（按 prefix 调 api.iconify.design/{prefix}.json?icons=...）。
  */
+import { addCollection } from '@iconify/vue'
+import iconifySubset from '@/assets/iconify-subset.json'
+
 export async function setupIconify(): Promise<void> {
-  // no-op：交给 @iconify/vue 默认 CDN 加载策略
+  for (const collection of Object.values(iconifySubset))
+    addCollection(collection as Parameters<typeof addCollection>[0])
 }

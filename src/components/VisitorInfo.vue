@@ -157,23 +157,11 @@ async function fetchVisitorData(): Promise<VisitorData | null> {
   if (cached)
     return cached
 
-  // 优先请求主源避免并发浪费请求，仅在主源失败时并行竞速其余回退源
-  const [primary, ...fallbacks] = visitorProviders
-  if (primary) {
-    const primaryData = await fetchProviderData(primary)
-    if (primaryData) {
-      writeCachedVisitorData(primaryData)
-      return primaryData
-    }
-  }
-
-  if (!fallbacks.length)
-    return null
-
+  // 全部并行竞速：主源被出口限流时不再干等 4 秒超时才轮到回退源
   const raceController = new AbortController()
   try {
     const data = await Promise.any(
-      fallbacks.map(async (provider) => {
+      visitorProviders.map(async (provider) => {
         const result = await fetchProviderData(provider, raceController.signal)
         if (!result)
           throw new Error(`Empty visitor data from ${provider.url}`)

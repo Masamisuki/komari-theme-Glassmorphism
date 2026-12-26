@@ -77,16 +77,11 @@ export async function ensureNodeGeoLookup(appStore: ReturnType<typeof useAppStor
     for (let i = 0; i < batches.length; i += IP_GEO_BATCH_SIZE) {
       const batch = batches.slice(i, i + IP_GEO_BATCH_SIZE)
       const results = (await Promise.all(batch.map(async ({ ips: candidates, expectedCountryCode }) => {
-        const attempts: Array<{ ip: string, geo: IpGeo | null }> = []
-        for (const ip of candidates) {
-          if (current !== generation)
-            break
-          const geo = ipGeoMap.value.get(ip) ?? await lookupIpGeo(ip, { expectedCountryCode })
-          attempts.push({ ip, geo })
-          if (geo)
-            break
-        }
-        return attempts
+        // v4/v6 候选并行查，不再一个超时才轮到下一个
+        return Promise.all(candidates.map(async ip => ({
+          ip,
+          geo: ipGeoMap.value.get(ip) ?? await lookupIpGeo(ip, { expectedCountryCode }),
+        })))
       }))).flat()
 
       if (current !== generation || !appStore.privateFeaturesAllowed)
