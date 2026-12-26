@@ -64,9 +64,11 @@ for (const loggedIn of [false, true]) {
     await page.goto('/')
     await expect(page.locator('.earth-map-shell')).toBeVisible()
     if (loggedIn) {
-      await expect.poll(() => calls.length).toBe(5)
+      // Providers race in parallel: all four are queried for the IPv4
+      // (all invalid), then all four for the IPv6 fallback.
+      await expect.poll(() => calls.length).toBe(8)
       expect(calls.slice(0, 4).every(url => url.includes('8.8.8.8'))).toBe(true)
-      expect(calls[4]).toContain('2606:4700::1111')
+      expect(calls.slice(4).every(url => url.includes('2606:4700::1111'))).toBe(true)
       await expect(page.locator('.map-region-list').filter({ hasText: '东京' })).toBeVisible()
       const cache = await page.evaluate(() => Object.entries(localStorage).filter(([key]) => key.includes(':ipgeo:')))
       expect(cache.find(([key]) => key.endsWith(':8.8.8.8'))?.[1]).toContain('"negative":true')

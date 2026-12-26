@@ -42,7 +42,7 @@ for (const [statusPageLanguage, name] of [['zh-CN', '后台管理'], ['en-US', '
   })
 }
 
-test('geo respects source priority and keeps two Japanese city names separate', async ({ page }) => {
+test('geo races sources in parallel and keeps two Japanese city names separate', async ({ page }) => {
   await installKomariFixture(page, {
     earthRenderer: 'tiled',
     loggedIn: true,
@@ -55,14 +55,22 @@ test('geo respects source priority and keeps two Japanese city names separate', 
   await page.route(/^https:\/\/(?:api\.ip\.sb|ipinfo\.io|ipwho\.is|ipapi\.co)\/.+/, async (route) => {
     const url = route.request().url()
     calls.push(url)
-    const osaka = url.includes('1.1.1.1') && url.includes('ipinfo.io')
-    await route.fulfill({ json: { latitude: osaka ? 34.69 : 35.68, longitude: osaka ? 135.5 : 139.76, city: osaka ? '大阪' : '東京', country_code: 'JP', loc: osaka ? '34.69,135.5' : '35.68,139.76', country: 'JP' } })
+    const osaka = url.includes('1.1.1.1')
+    // The first configured source is slow (rate-limited exit); racing must
+    // let a faster source win instead of waiting for it.
+    if (url.includes('ipinfo.io'))
+      await new Promise(resolve => setTimeout(resolve, 3000))
+    try {
+      await route.fulfill({ json: { latitude: osaka ? 34.69 : 35.68, longitude: osaka ? 135.5 : 139.76, city: osaka ? '大阪' : '東京', country_code: 'JP', loc: osaka ? '34.69,135.5' : '35.68,139.76', country: 'JP' } })
+    }
+    catch {
+      // Request was aborted after another source won the race.
+    }
   })
   await page.goto('/')
   await expect(page.locator('.map-region-list').getByText('東京', { exact: true })).toBeVisible()
   await expect(page.locator('.map-region-list').getByText('大阪', { exact: true })).toBeVisible()
-  expect(calls).toHaveLength(2)
-  expect(calls.every(url => url.startsWith('https://ipinfo.io/'))).toBe(true)
+  expect(calls.some(url => !url.includes('ipinfo.io'))).toBe(true)
 })
 
 for (const action of ['change provider', 'revoke permission'] as const) {
