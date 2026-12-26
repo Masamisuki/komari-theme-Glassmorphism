@@ -890,10 +890,12 @@ onMounted(async () => {
         <div class="flex h-full flex-col justify-between gap-1">
           <div class="flex items-start justify-between gap-2" :class="languageMeta.wrapLabels && 'metric-heading-wrap'">
             <span class="text-xs font-medium text-muted-foreground" :class="!languageMeta.wrapLabels ? 'tracking-wider truncate' : 'leading-tight'">{{ card.label }}</span>
-            <Icon
-              :icon="card.icon" :width="20" :height="20"
-              class="shrink-0 text-slate-500/20 group-hover:text-slate-500 transition-colors"
-            />
+            <span class="general-card-icon shrink-0 rounded-md bg-slate-900/[0.06] p-1 dark:bg-white/[0.10]">
+              <Icon
+                :icon="card.icon" :width="18" :height="18"
+                class="block text-slate-600/80 transition-colors group-hover:text-slate-800 dark:text-slate-200/85 dark:group-hover:text-white"
+              />
+            </span>
           </div>
           <DataTooltip
             as="span"

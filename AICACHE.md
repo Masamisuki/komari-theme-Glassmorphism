@@ -12,6 +12,9 @@
 
 ## 当前任务
 
+- 状态：in-progress，2026-12-26 个人 fork 首页总览卡右上角小图标可见度优化，版本 3.6.21 -> 3.6.22。图标 slate-500/20 太淡，改轻底衬圆角 + 深浅色高对比图标色。
+- 验证：待 lint / i18n / build / 视觉测试与推送后 Actions / Release 核对。
+
 - 状态：in-progress，2026-12-25 个人 fork 删除详情页顶部指标卡组及设置入口，版本 3.6.18 -> 3.6.19。
 - 范围：删除可配置指标卡（价格/月均/剩余时间/剩余价值/累计流量/流量配额/运行时间/连接数等）渲染与计算，删除 detailMetricCardPreset/detailMetricCardKeys 设置、store 解析、preset、admin i18n 与相关测试断言；硬件/系统/存储/网络信息与延迟/负载图不动。
 - 验证：待 lint / i18n / build / 视觉测试与推送后 Actions / Release 核对。
