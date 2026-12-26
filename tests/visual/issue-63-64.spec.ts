@@ -73,6 +73,35 @@ test('geo races sources in parallel and keeps two Japanese city names separate',
   expect(calls.some(url => !url.includes('ipinfo.io'))).toBe(true)
 })
 
+test('geo race rejects a fast result whose country contradicts the node region', async ({ page }) => {
+  await installKomariFixture(page, {
+    earthRenderer: 'tiled',
+    loggedIn: true,
+    nodeIpOverrides: {
+      [UUID]: { ipv4: '8.8.8.8', ipv6: '', region: 'HK' },
+    },
+  })
+  await page.route(/^https:\/\/(?:api\.ip\.sb|ipinfo\.io|ipwho\.is|ipapi\.co)\/.+/, async (route) => {
+    const url = route.request().url()
+    try {
+      if (url.includes('ipwho.is')) {
+        // Fastest source, but wrong country (Latvia for a Hong Kong node).
+        await route.fulfill({ json: { latitude: 56.95, longitude: 24.1, city: 'Riga', country_code: 'LV' } })
+      }
+      else {
+        await new Promise(resolve => setTimeout(resolve, 300))
+        await route.fulfill({ json: { latitude: 22.32, longitude: 114.17, city: '香港', country_code: 'HK', loc: '22.32,114.17', country: 'HK' } })
+      }
+    }
+    catch {
+      // Request was aborted after a valid source won.
+    }
+  })
+  await page.goto('/')
+  await expect(page.locator('.map-region-list').getByText('香港', { exact: true }).first()).toBeVisible()
+  await expect(page.locator('.map-region-list').getByText('Riga', { exact: true })).toHaveCount(0)
+})
+
 for (const action of ['change provider', 'revoke permission'] as const) {
   test(`geo ignores in-flight results after ${action}`, async ({ page }) => {
     await installKomariFixture(page, {
