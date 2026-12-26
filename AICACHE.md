@@ -905,3 +905,7 @@
 ## 2026-12-26 v3.6.23 Skyline Connect provider icon
 
 - Added Skyline Connect to PROVIDER_DB (keywords skyline/skylineconnect/cyberverse) with official favicon.svg from skylineconnect.io embedded as data URI; node names like Skyline-Singapore now show the icon on card/list/detail.
+
+## 2026-12-26 v3.6.24 IP geo parallel race
+
+- ipGeoHelper: configured providers now race in parallel (first valid geo wins, losers aborted, aborted attempts don't count as failures/backoff); previously sequential 5s timeouts made globe/ping panels slow when the first provider was rate-limited for the visitor's exit IP. Configured provider list/custom template semantics unchanged.

@@ -1,8 +1,8 @@
 /**
  * 根据 IP 在线查询地理坐标与城市，用于地球的城市级定位。
  *
- * 多个 HTTPS 服务依次回退（默认 ipinfo.io → ipwho.is → ipapi.co → ip.sb，可在主题设置里改），
- * 任一返回经纬度即采用；
+ * 多个 HTTPS 服务并行竞速（默认 ipinfo.io / ipwho.is / ipapi.co / ip.sb，可在主题设置里改），
+ * 谁先返回有效经纬度就采用谁，其余请求立即取消，避免单个服务被限流时串行干等；
  * 结果按 IP 缓存到 localStorage（带版本与过期时间），避免重复请求与频率限制。
  * 全部失败时写入短期负缓存，调用方应回落到国家级定位。
  */
@@ -43,7 +43,7 @@ interface ProviderState {
   blockedUntil: number
 }
 
-type Provider = (ip: string, template: string) => Promise<IpGeo | null>
+type Provider = (ip: string, template: string, signal: AbortSignal) => Promise<IpGeo | null>
 
 interface ProviderEntry {
   id: string
@@ -131,14 +131,20 @@ async function safeJson(response: Response): Promise<Record<string, unknown> | n
   }
 }
 
-async function fetchWithTimeout(url: string, timeoutMs = IP_GEO_TIMEOUT_MS): Promise<Response> {
+async function fetchWithTimeout(url: string, signal?: AbortSignal, timeoutMs = IP_GEO_TIMEOUT_MS): Promise<Response> {
   const controller = new AbortController()
   const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs)
+  const onAbort = () => controller.abort()
+  if (signal?.aborted)
+    controller.abort()
+  else
+    signal?.addEventListener('abort', onAbort, { once: true })
   try {
     return await fetch(url, { signal: controller.signal })
   }
   finally {
     window.clearTimeout(timeoutId)
+    signal?.removeEventListener('abort', onAbort)
   }
 }
 
@@ -152,8 +158,8 @@ function fillIpPlaceholder(template: string, ip: string): string {
 }
 
 /** ip.sb：返回 latitude / longitude / city / country_code */
-const fromIpSb: Provider = async (ip) => {
-  const res = await fetchWithTimeout(`https://api.ip.sb/geoip/${normalizeIpPath(ip)}`)
+const fromIpSb: Provider = async (ip, _template, signal) => {
+  const res = await fetchWithTimeout(`https://api.ip.sb/geoip/${normalizeIpPath(ip)}`, signal)
   if (!res.ok)
     return null
   const d = await safeJson(res)
@@ -174,8 +180,8 @@ const fromIpSb: Provider = async (ip) => {
 }
 
 /** ipinfo.io：loc = "lat,lng"，city，country，org = "AS#### 组织名" */
-const fromIpinfo: Provider = async (ip) => {
-  const res = await fetchWithTimeout(`https://ipinfo.io/${normalizeIpPath(ip)}/json`)
+const fromIpinfo: Provider = async (ip, _template, signal) => {
+  const res = await fetchWithTimeout(`https://ipinfo.io/${normalizeIpPath(ip)}/json`, signal)
   if (!res.ok)
     return null
   const d = await safeJson(res)
@@ -198,8 +204,8 @@ const fromIpinfo: Provider = async (ip) => {
 }
 
 /** ipapi.co：latitude / longitude / city / country_code */
-const fromIpapiCo: Provider = async (ip) => {
-  const res = await fetchWithTimeout(`https://ipapi.co/${normalizeIpPath(ip)}/json/`)
+const fromIpapiCo: Provider = async (ip, _template, signal) => {
+  const res = await fetchWithTimeout(`https://ipapi.co/${normalizeIpPath(ip)}/json/`, signal)
   if (!res.ok)
     return null
   const d = await safeJson(res)
@@ -220,8 +226,8 @@ const fromIpapiCo: Provider = async (ip) => {
 }
 
 /** ipwho.is：latitude/longitude/city/country_code，connection.{org,isp,asn} */
-const fromIpwhois: Provider = async (ip) => {
-  const res = await fetchWithTimeout(`https://ipwho.is/${normalizeIpPath(ip)}`)
+const fromIpwhois: Provider = async (ip, _template, signal) => {
+  const res = await fetchWithTimeout(`https://ipwho.is/${normalizeIpPath(ip)}`, signal)
   if (!res.ok)
     return null
   const d = await safeJson(res)
@@ -261,8 +267,8 @@ const BUILTIN_BY_URL = new Map<string, ProviderEntry>([
  * 通用解析：兼容常见 geo 接口字段名。管理员自建接口只要返回下列任一组合即可，
  * 无需主题侧再做适配。
  */
-const fromGenericJson: Provider = async (ip, template) => {
-  const res = await fetchWithTimeout(fillIpPlaceholder(template, ip))
+const fromGenericJson: Provider = async (ip, template, signal) => {
+  const res = await fetchWithTimeout(fillIpPlaceholder(template, ip), signal)
   if (!res.ok)
     return null
   const d = await safeJson(res)
@@ -372,21 +378,52 @@ export async function lookupIpGeo(ip: string, options: { bypassNegativeCache?: b
     return existing
 
   const task = (async () => {
-    // Respect configured priority; only failures/backoff advance to another source.
-    for (const provider of orderedProviders(urls)) {
+    // 并行竞速：配置列表决定参与的服务（顺序/自定义模板语义不变），
+    // 谁先返回有效坐标用谁，其余立即 abort；被取消的不算失败、不进退避。
+    const providers = orderedProviders(urls)
+    const controllers = providers.map(() => new AbortController())
+    const attempts = providers.map(async (provider, index) => {
       try {
-        const geo = await provider.lookup(normalizedIp, provider.template)
-        if (geo && isValidGeo(geo)) {
-          markProviderSuccess(provider.id)
-          memoryGeoCache.set(normalizedIp, geo)
-          writeCache(normalizedIp, configuration, geo)
-          return geo
-        }
-        markProviderFailure(provider.id)
+        const geo = await provider.lookup(normalizedIp, provider.template, controllers[index]!.signal)
+        if (geo && isValidGeo(geo))
+          return { provider, geo }
+        if (!controllers[index]!.signal.aborted)
+          markProviderFailure(provider.id)
       }
       catch {
-        markProviderFailure(provider.id)
+        if (!controllers[index]!.signal.aborted)
+          markProviderFailure(provider.id)
       }
+      return null
+    })
+
+    const winner = await new Promise<{ provider: ResolvedProvider, geo: IpGeo } | null>((resolve) => {
+      let pending = attempts.length
+      if (!pending) {
+        resolve(null)
+        return
+      }
+      for (const attempt of attempts) {
+        void attempt.then((result) => {
+          if (result) {
+            resolve(result)
+            return
+          }
+          pending -= 1
+          if (pending === 0)
+            resolve(null)
+        })
+      }
+    })
+
+    for (const controller of controllers)
+      controller.abort()
+
+    if (winner) {
+      markProviderSuccess(winner.provider.id)
+      memoryGeoCache.set(normalizedIp, winner.geo)
+      writeCache(normalizedIp, configuration, winner.geo)
+      return winner.geo
     }
     writeNegativeCache(normalizedIp, configuration)
     return null
