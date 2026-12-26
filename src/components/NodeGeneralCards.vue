@@ -880,7 +880,7 @@ onMounted(async () => {
         :data-general-card-key="card.key"
         hoverable
         :class="[cardClass, getCardPositionClass(index), card.action && 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring']"
-        :content-class="languageMeta.wrapLabels ? 'h-full !p-2 sm:!p-3' : 'h-full !p-3'"
+        :content-class="languageMeta.wrapLabels ? 'h-full !p-1.5 sm:!p-3' : 'h-full !p-1.5 sm:!p-3'"
         :role="card.action ? 'button' : undefined"
         :tabindex="card.action ? 0 : undefined"
         :aria-label="card.action ? t('nodes.cardDetails', { label: card.label }) : undefined"
@@ -947,22 +947,22 @@ onMounted(async () => {
 
 /* 统一字号：按最长数值定档，6 张卡同档；大屏封顶原字号不变 */
 .general-metric-value.metric-size-normal {
-  font-size: clamp(1rem, 15cqw, 1.5rem);
+  font-size: clamp(1.05rem, 18cqw, 1.5rem);
 }
 .general-metric-value.metric-size-long {
-  font-size: clamp(0.9rem, 13cqw, 1.5rem);
+  font-size: clamp(1.05rem, 18.5cqw, 1.5rem);
 }
 .general-metric-value.metric-size-xlong {
-  font-size: clamp(0.85rem, 11.5cqw, 1.5rem);
+  font-size: clamp(1rem, 17.5cqw, 1.5rem);
 }
 .general-metric-unit.metric-size-normal {
-  font-size: clamp(0.65rem, 9cqw, 0.75rem);
+  font-size: clamp(0.65rem, 8.6cqw, 0.75rem);
 }
 .general-metric-unit.metric-size-long {
-  font-size: clamp(0.6rem, 8.2cqw, 0.75rem);
+  font-size: clamp(0.6rem, 8cqw, 0.75rem);
 }
 .general-metric-unit.metric-size-xlong {
-  font-size: clamp(0.56rem, 7.4cqw, 0.75rem);
+  font-size: clamp(0.55rem, 7cqw, 0.75rem);
 }
 
 .metric-heading-wrap {
