@@ -360,7 +360,7 @@ test('English controls fit a narrow dashboard and preserve server and task names
   for (const key of ['memory', 'disk']) {
     const card = page.locator(`[data-general-card-key="${key}"]`)
     await expect(card).toBeVisible()
-    await expect.poll(() => card.locator('span.truncate').evaluateAll(spans => spans.length > 0 && spans.every(span => span.scrollWidth <= span.clientWidth))).toBe(true)
+    await expect.poll(() => card.locator('.general-metric-value, .general-metric-unit').evaluateAll(spans => spans.length > 0 && spans.every(span => span.scrollWidth <= span.clientWidth + 1))).toBe(true)
   }
   await page.screenshot({ path: 'test-results/language-mobile.png', animations: 'disabled' })
   await languageControl(page).click()

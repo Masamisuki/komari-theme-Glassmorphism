@@ -118,6 +118,13 @@ function formatSpeedText(bytes: number): string {
   return `${formatted.value} ${formatted.unit}`
 }
 
+// 同单位时合并单位（11.8/71.5 GB），避免窄卡截断
+function formatUsedTotal(used: { value: string, unit: string }, total: { value: string, unit: string }): { value: string, unit: string } {
+  if (used.unit === total.unit)
+    return { value: used.value, unit: `/ ${total.value} ${total.unit}` }
+  return { value: used.value, unit: `${used.unit} / ${total.value} ${total.unit}` }
+}
+
 function formatCount(value: number): string {
   return Math.round(value).toLocaleString(locale.value)
 }
@@ -464,16 +471,14 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
         key: 'memory',
         label: t('nodes.memoryUsed'),
         icon: 'icon-park-outline:memory',
-        value: formattedMemoryUsed.value.value,
-        unit: `${formattedMemoryUsed.value.unit} / ${formattedMemoryTotal.value.value} ${formattedMemoryTotal.value.unit}`,
+        ...formatUsedTotal(formattedMemoryUsed.value, formattedMemoryTotal.value),
       }
     case 'disk':
       return {
         key: 'disk',
         label: t('nodes.diskUsed'),
         icon: 'tabler:server-2',
-        value: formattedDiskUsed.value.value,
-        unit: `${formattedDiskUsed.value.unit} / ${formattedDiskTotal.value.value} ${formattedDiskTotal.value.unit}`,
+        ...formatUsedTotal(formattedDiskUsed.value, formattedDiskTotal.value),
       }
     case 'remainingValue':
       return {
@@ -547,8 +552,7 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
         key: 'swap',
         label: t('common.swap'),
         icon: 'icon-park-outline:switch',
-        value: formattedSwapUsed.value.value,
-        unit: `${formattedSwapUsed.value.unit} / ${formattedSwapTotal.value.value} ${formattedSwapTotal.value.unit}`,
+        ...formatUsedTotal(formattedSwapUsed.value, formattedSwapTotal.value),
       }
     case 'processes':
       return {
@@ -725,6 +729,15 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
 }
 
 const visibleCards = computed(() => appStore.generalCardOrder.map(getCardDefinition))
+// 6 张卡统一字号：按最长数值定档，避免单卡缩小不一致
+const metricSizeClass = computed(() => {
+  const longest = Math.max(0, ...visibleCards.value.map(card => card.value.length * 1.6 + (card.unit?.length ?? 0)))
+  if (longest > 15)
+    return 'metric-size-xlong'
+  if (longest > 12)
+    return 'metric-size-long'
+  return 'metric-size-normal'
+})
 const showEarth = computed(() => !appStore.hideEarth)
 
 // 无论地球是否显示都补齐IP 地理位置，保证节点卡片国旗与地球落点始终同源。
@@ -776,7 +789,7 @@ const cardGridClass = computed(() => {
     ? 'h-auto -mt-42 md:mt-0 col-span-12 row-start-3 z-9 md:h-auto md:col-span-6 md:row-start-1 grid grid-cols-12 auto-rows-[5rem] md:auto-rows-[7rem] gap-2'
     : 'h-42 -mt-42 md:mt-0 col-span-12 row-start-3 z-9 md:h-auto md:col-span-6 md:row-start-1 grid grid-cols-12 grid-rows-2 gap-2'
 })
-const cardClass = 'group relative z-10 h-full bg-background/50 border-none hover:bg-background backdrop-blur-sm md:backdrop-blur-none transition-all'
+const cardClass = 'general-card group relative z-10 h-full bg-background/50 border-none hover:bg-background backdrop-blur-sm md:backdrop-blur-none transition-all'
 const cardPositionClasses = [
   'col-span-4 row-span-1 col-start-1 row-start-1',
   'col-span-4 row-span-1 col-start-1 row-start-2',
@@ -795,7 +808,7 @@ const tiledCardPositionClasses = [
   'col-span-6 sm:col-span-3 row-span-1 sm:col-start-7 row-start-4 sm:row-start-2',
   'col-span-6 sm:col-span-3 row-span-1 sm:col-start-10 row-start-4 sm:row-start-2',
 ]
-const unitClass = 'text-[11px] md:text-xs font-medium text-muted-foreground truncate'
+const unitClass = 'general-metric-unit font-medium text-muted-foreground whitespace-nowrap'
 
 function getCardPositionClass(index: number): string {
   if (!showEarth.value)
@@ -896,10 +909,10 @@ onMounted(async () => {
                 :class="languageMeta.wrapLabels && 'flex-wrap gap-y-0 leading-tight'"
                 :style="getMetricSwitchStyle(index)"
               >
-                <span class="text-md md:text-2xl font-bold leading-none tracking-tight truncate">
+                <span class="general-metric-value font-bold leading-none tracking-tight whitespace-nowrap" :class="metricSizeClass">
                   {{ card.value }}
                 </span>
-                <span v-if="card.unit" :class="unitClass">
+                <span v-if="card.unit" :class="[unitClass, metricSizeClass]">
                   {{ card.unit }}
                 </span>
               </div>
@@ -928,6 +941,30 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.general-card {
+  container-type: inline-size;
+}
+
+/* 统一字号：按最长数值定档，6 张卡同档；大屏封顶原字号不变 */
+.general-metric-value.metric-size-normal {
+  font-size: clamp(1rem, 15cqw, 1.5rem);
+}
+.general-metric-value.metric-size-long {
+  font-size: clamp(0.9rem, 13cqw, 1.5rem);
+}
+.general-metric-value.metric-size-xlong {
+  font-size: clamp(0.85rem, 11.5cqw, 1.5rem);
+}
+.general-metric-unit.metric-size-normal {
+  font-size: clamp(0.65rem, 9cqw, 0.75rem);
+}
+.general-metric-unit.metric-size-long {
+  font-size: clamp(0.6rem, 8.2cqw, 0.75rem);
+}
+.general-metric-unit.metric-size-xlong {
+  font-size: clamp(0.56rem, 7.4cqw, 0.75rem);
+}
+
 .metric-heading-wrap {
   container-type: inline-size;
 }
