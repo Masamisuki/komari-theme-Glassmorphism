@@ -47,7 +47,14 @@ test('a lost globe context recovers with the flat map', async ({ page }) => {
 
 for (const loggedIn of [false, true]) {
   test(`geo uses IPv6 fallback and respects ${loggedIn ? 'authenticated' : 'guest'} permissions`, async ({ page }) => {
-    await installKomariFixture(page, { earthRenderer: 'tiled', publicNodeIps: true, loggedIn })
+    await installKomariFixture(page, {
+      earthRenderer: 'tiled',
+      publicNodeIps: true,
+      loggedIn,
+      // Geo results contradicting the node region are rejected, so the
+      // Tokyo IPv6 result needs a JP region to be accepted.
+      nodeIpOverrides: { '00000000-0000-4000-8000-000000000001': { ipv4: '8.8.8.8', ipv6: '2606:4700::1111', region: 'JP' } },
+    })
     const calls: string[] = []
     await page.route(/^https:\/\/(?:api\.ip\.sb|ipinfo\.io|ipwho\.is|ipapi\.co)\//, async (route) => {
       const url = decodeURIComponent(route.request().url())
