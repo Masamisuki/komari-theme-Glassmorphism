@@ -1,6 +1,7 @@
 import type { NodeData } from '@/stores/nodes'
 import type { IpGeo } from '@/utils/ipGeoHelper'
 import type { ProviderResolveResult } from '@/utils/providerInfo'
+import { getCountryCodeFromRegion } from '@/utils/geoHelper'
 import { lookupIpGeo } from '@/utils/ipGeoHelper'
 import { resolveProviderInfo } from '@/utils/providerInfo'
 
@@ -40,7 +41,7 @@ export function getNodeProviderFingerprint(node: NodeData, customAliases: string
 
 export async function lookupNodeGeo(node: NodeData, options: { bypassNegativeCache?: boolean } = {}): Promise<IpGeo | null> {
   for (const ip of getNodeIps(node)) {
-    const geo = await lookupIpGeo(ip, options)
+    const geo = await lookupIpGeo(ip, { ...options, expectedCountryCode: getCountryCodeFromRegion(node.region) })
     if (geo)
       return geo
   }

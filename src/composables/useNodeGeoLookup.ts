@@ -60,7 +60,7 @@ export async function ensureNodeGeoLookup(appStore: ReturnType<typeof useAppStor
 
   const task = (async () => {
     const now = Date.now()
-    const batches: string[][] = []
+    const batches: Array<{ ips: string[], expectedCountryCode: string | null }> = []
 
     for (const node of nodes) {
       const candidates = getNodeIps(node).filter(isPublicIp)
@@ -71,17 +71,17 @@ export async function ensureNodeGeoLookup(appStore: ReturnType<typeof useAppStor
         return !failedAt || now - failedAt >= IP_GEO_RETRY_INTERVAL_MS
       })
       if (available.length)
-        batches.push(available)
+        batches.push({ ips: available, expectedCountryCode: getCountryCodeFromRegion(node.region) })
     }
 
     for (let i = 0; i < batches.length; i += IP_GEO_BATCH_SIZE) {
       const batch = batches.slice(i, i + IP_GEO_BATCH_SIZE)
-      const results = (await Promise.all(batch.map(async (candidates) => {
+      const results = (await Promise.all(batch.map(async ({ ips: candidates, expectedCountryCode }) => {
         const attempts: Array<{ ip: string, geo: IpGeo | null }> = []
         for (const ip of candidates) {
           if (current !== generation)
             break
-          const geo = ipGeoMap.value.get(ip) ?? await lookupIpGeo(ip)
+          const geo = ipGeoMap.value.get(ip) ?? await lookupIpGeo(ip, { expectedCountryCode })
           attempts.push({ ip, geo })
           if (geo)
             break
@@ -138,6 +138,9 @@ export function useNodeDisplayCountry(node: () => NodeData) {
   return computed(() => {
     const geo = getResolvedIpGeo(node())
     const fallback = getCountryCodeFromRegion(node().region)
+    // 在线结果与后台 region 国家冲突时以 region 为准（竞速赢家可能定位错国家）。
+    if (fallback && geo?.countryCode && geo.countryCode.toUpperCase() !== fallback)
+      return fallback
     return (geo?.countryCode || fallback || '').toUpperCase()
   })
 }

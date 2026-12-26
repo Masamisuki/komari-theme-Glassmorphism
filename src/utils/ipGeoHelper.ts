@@ -2,7 +2,9 @@
  * 根据 IP 在线查询地理坐标与城市，用于地球的城市级定位。
  *
  * 多个 HTTPS 服务并行竞速（默认 ipinfo.io / ipwho.is / ipapi.co / ip.sb，可在主题设置里改），
- * 谁先返回有效经纬度就采用谁，其余请求立即取消，避免单个服务被限流时串行干等；
+ * 避免单个服务被限流时串行干等；但竞速赢家不一定准（曾有香港 IP 被某家定位到拉脱维亚），
+ * 因此结果要校验：与后台 region 国家一致的立即采用，不一致的等其他家（上限见下），
+ * 全部不一致则放弃在线结果、回落国家级定位；无 region 可对照时给排前面的服务短暂宽限。
  * 结果按 IP 缓存到 localStorage（带版本与过期时间），避免重复请求与频率限制。
  * 全部失败时写入短期负缓存，调用方应回落到国家级定位。
  */
@@ -22,7 +24,12 @@ export interface IpGeo {
 }
 
 const CACHE_PREFIX = 'komari-theme-emerald:ipgeo'
-const CACHE_VERSION = 6
+// v7：竞速首版可能把错国家的结果缓存 30 天，升版清掉重查。
+const CACHE_VERSION = 7
+/** 无 region 对照时，非首选服务先到也要等首选服务这么久。 */
+const PRIORITY_GRACE_MS = 400
+/** 与 region 不一致的结果先到时，最多再等其他家这么久。 */
+const MISMATCH_WAIT_MS = 1500
 const CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000 // 30 天
 const NEGATIVE_CACHE_TTL_MS = 10 * 60 * 1000 // 10 分钟（避免首页批量查询偶发限流锁死 6 小时）
 const IP_GEO_TIMEOUT_MS = 5000
@@ -358,22 +365,32 @@ export function getCachedIpGeo(ip: string | undefined): IpGeo | null {
 /**
  * 查询某个 IP 的地理坐标（含缓存与多服务回退）。失败返回 null。
  */
-export async function lookupIpGeo(ip: string, options: { bypassNegativeCache?: boolean } = {}): Promise<IpGeo | null> {
+export async function lookupIpGeo(
+  ip: string,
+  options: { bypassNegativeCache?: boolean, expectedCountryCode?: string | null } = {},
+): Promise<IpGeo | null> {
   const normalizedIp = ip.trim()
   const urls = [...activeProviderUrls]
   if (!isPublicIp(normalizedIp) || !urls.length)
     return null
+  const expected = options.expectedCountryCode?.trim().toUpperCase() || null
+  const matchesExpected = (geo: IpGeo) =>
+    !expected || !geo.countryCode || geo.countryCode.toUpperCase() === expected
 
   const configuration = JSON.stringify(urls)
   const key = cacheKey(normalizedIp, configuration)
   const cached = readCache(normalizedIp, configuration)
   if (cached && (!cached.negative || !options.bypassNegativeCache)) {
-    if (cached.geo)
-      memoryGeoCache.set(normalizedIp, cached.geo)
-    return cached.geo
+    // 缓存结果与后台 region 国家冲突时不采信，重新竞速校验。
+    if (!cached.geo || matchesExpected(cached.geo)) {
+      if (cached.geo)
+        memoryGeoCache.set(normalizedIp, cached.geo)
+      return cached.geo
+    }
   }
 
-  const existing = inflight.get(key)
+  const inflightKey = `${key}:${expected ?? ''}`
+  const existing = inflight.get(inflightKey)
   if (existing)
     return existing
 
@@ -386,7 +403,7 @@ export async function lookupIpGeo(ip: string, options: { bypassNegativeCache?: b
       try {
         const geo = await provider.lookup(normalizedIp, provider.template, controllers[index]!.signal)
         if (geo && isValidGeo(geo))
-          return { provider, geo }
+          return { provider, geo, index }
         if (!controllers[index]!.signal.aborted)
           markProviderFailure(provider.id)
       }
@@ -397,21 +414,53 @@ export async function lookupIpGeo(ip: string, options: { bypassNegativeCache?: b
       return null
     })
 
-    const winner = await new Promise<{ provider: ResolvedProvider, geo: IpGeo } | null>((resolve) => {
+    interface RaceResult { provider: ResolvedProvider, geo: IpGeo, index: number }
+    const winner = await new Promise<RaceResult | null>((resolve) => {
       let pending = attempts.length
+      let settled = false
+      let held: RaceResult | null = null
+      let graceTimer: number | undefined
+      const finish = (result: RaceResult | null) => {
+        if (settled)
+          return
+        settled = true
+        window.clearTimeout(graceTimer)
+        resolve(result)
+      }
       if (!pending) {
-        resolve(null)
+        finish(null)
         return
       }
       for (const attempt of attempts) {
         void attempt.then((result) => {
-          if (result) {
-            resolve(result)
-            return
-          }
           pending -= 1
+          if (settled)
+            return
+          if (result) {
+            if (expected) {
+              // 与后台 region 一致（或服务没给国家）立即采用；
+              // 不一致的先扣下，等其他家给出一致结果。
+              if (matchesExpected(result.geo)) {
+                finish(result)
+                return
+              }
+              held ??= result
+              graceTimer ??= window.setTimeout(finish, MISMATCH_WAIT_MS, null)
+            }
+            else if (result.index === 0) {
+              finish(result)
+              return
+            }
+            else {
+              // 无 region 对照：排后面的先到，给排前面的短暂宽限，
+              // 宽限内有更高优先序结果就换它，否则用先到的保速度。
+              if (!held || result.index < held.index)
+                held = result
+              graceTimer ??= window.setTimeout(finish, PRIORITY_GRACE_MS, held)
+            }
+          }
           if (pending === 0)
-            resolve(null)
+            finish(expected ? null : held)
         })
       }
     })
@@ -429,11 +478,11 @@ export async function lookupIpGeo(ip: string, options: { bypassNegativeCache?: b
     return null
   })()
 
-  inflight.set(key, task)
+  inflight.set(inflightKey, task)
   try {
     return await task
   }
   finally {
-    inflight.delete(key)
+    inflight.delete(inflightKey)
   }
 }
