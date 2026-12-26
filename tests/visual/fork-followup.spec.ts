@@ -58,6 +58,11 @@ for (const loggedIn of [false, true]) {
     const calls: string[] = []
     await page.route(/^https:\/\/(?:api\.ip\.sb|ipinfo\.io|ipwho\.is|ipapi\.co)\//, async (route) => {
       const url = decodeURIComponent(route.request().url())
+      // VisitorInfo races all three providers; its endpoints carry no node IP.
+      if (url === 'https://ipapi.co/json/' || url === 'https://api.ip.sb/geoip') {
+        await route.fulfill({ json: { ip: '192.0.2.1', country_name: 'Japan', country: 'Japan' } })
+        return
+      }
       if (url === 'https://ipwho.is/') {
         await route.fulfill({ json: { success: true, ip: '192.0.2.1', country: 'Japan' } })
         return
