@@ -729,15 +729,29 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
 }
 
 const visibleCards = computed(() => appStore.generalCardOrder.map(getCardDefinition))
-// 6 张卡统一字号：按最长数值定档，避免单卡缩小不一致
-const metricSizeClass = computed(() => {
-  const longest = Math.max(0, ...visibleCards.value.map(card => card.value.length * 1.6 + (card.unit?.length ?? 0)))
-  if (longest > 15)
-    return 'metric-size-xlong'
-  if (longest > 12)
-    return 'metric-size-long'
-  return 'metric-size-normal'
-})
+// 6 张卡统一字号：按最长数值定档，避免单卡缩小不一致。
+// 档位带迟滞：数值在阈值附近抖动（如速度位数变化）时不反复跳字号；
+// 卡片组合变化时直接按新组合定档。
+const METRIC_TIER_THRESHOLDS = [12, 15]
+const METRIC_TIER_HYSTERESIS = 0.75
+const metricTierIndex = ref(0)
+let metricTierCardSignature = ''
+watch(visibleCards, (cards) => {
+  const longest = Math.max(0, ...cards.map(card => card.value.length * 1.6 + (card.unit?.length ?? 0)))
+  const signature = cards.map(card => card.key).join(',')
+  if (signature !== metricTierCardSignature) {
+    metricTierCardSignature = signature
+    metricTierIndex.value = longest > METRIC_TIER_THRESHOLDS[1]! ? 2 : longest > METRIC_TIER_THRESHOLDS[0]! ? 1 : 0
+    return
+  }
+  let tier = metricTierIndex.value
+  while (tier < 2 && longest > METRIC_TIER_THRESHOLDS[tier]! + METRIC_TIER_HYSTERESIS)
+    tier += 1
+  while (tier > 0 && longest <= METRIC_TIER_THRESHOLDS[tier - 1]! - METRIC_TIER_HYSTERESIS)
+    tier -= 1
+  metricTierIndex.value = tier
+}, { immediate: true })
+const metricSizeClass = computed(() => ['metric-size-normal', 'metric-size-long', 'metric-size-xlong'][metricTierIndex.value])
 const showEarth = computed(() => !appStore.hideEarth)
 
 // 无论地球是否显示都补齐IP 地理位置，保证节点卡片国旗与地球落点始终同源。
@@ -808,7 +822,7 @@ const tiledCardPositionClasses = [
   'col-span-6 sm:col-span-3 row-span-1 sm:col-start-7 row-start-4 sm:row-start-2',
   'col-span-6 sm:col-span-3 row-span-1 sm:col-start-10 row-start-4 sm:row-start-2',
 ]
-const unitClass = 'general-metric-unit font-medium text-muted-foreground whitespace-nowrap'
+const unitClass = 'general-metric-unit min-w-0 truncate font-medium text-muted-foreground whitespace-nowrap'
 
 function getCardPositionClass(index: number): string {
   if (!showEarth.value)
@@ -887,7 +901,7 @@ onMounted(async () => {
         @click="activateCard(card)"
         @keydown="handleCardKeydown($event, card)"
       >
-        <div class="flex h-full flex-col justify-between gap-1">
+        <div class="flex h-full min-w-0 flex-col justify-between gap-1">
           <div class="flex items-start justify-between gap-2" :class="languageMeta.wrapLabels && 'metric-heading-wrap'">
             <span class="text-xs font-medium text-muted-foreground" :class="!languageMeta.wrapLabels ? 'tracking-wider truncate' : 'leading-tight'">{{ card.label }}</span>
             <span class="general-card-icon shrink-0 rounded-md bg-slate-900/[0.06] p-1 dark:bg-white/[0.10]">
@@ -901,17 +915,17 @@ onMounted(async () => {
             as="span"
             placement="top"
             :content="card.tooltip"
-            class="min-w-0"
+            class="block min-w-0 max-w-full"
             content-class="whitespace-pre-wrap max-w-[min(18rem,calc(100vw-2rem))] break-words px-2 py-1 left-0 -translate-x-0 leading-normal"
           >
             <Transition v-bind="metricSwitchTransitionProps">
               <div
                 :key="`${card.key}-${summaryTransitionKey}`"
-                class="flex items-baseline gap-1 min-w-0"
+                class="flex items-baseline gap-1 min-w-0 max-w-full overflow-hidden"
                 :class="languageMeta.wrapLabels && 'flex-wrap gap-y-0 leading-tight'"
                 :style="getMetricSwitchStyle(index)"
               >
-                <span class="general-metric-value font-bold leading-none tracking-tight whitespace-nowrap" :class="metricSizeClass">
+                <span class="general-metric-value min-w-0 max-w-full truncate font-bold leading-none tracking-tight whitespace-nowrap" :class="metricSizeClass">
                   {{ card.value }}
                 </span>
                 <span v-if="card.unit" :class="[unitClass, metricSizeClass]">
@@ -947,24 +961,25 @@ onMounted(async () => {
   container-type: inline-size;
 }
 
-/* 统一字号：按最长数值定档，6 张卡同档；大屏封顶原字号不变 */
+/* 统一字号：按最长数值定档，6 张卡同档；档位单调递减，大屏封顶原字号不变。
+   长内容档位放开字号下限，配合 truncate/overflow-hidden 兜底不压邻卡。 */
 .general-metric-value.metric-size-normal {
-  font-size: clamp(1.05rem, 18cqw, 1.5rem);
+  font-size: clamp(0.95rem, 18cqw, 1.5rem);
 }
 .general-metric-value.metric-size-long {
-  font-size: clamp(1.05rem, 18.5cqw, 1.5rem);
+  font-size: clamp(0.85rem, 17.8cqw, 1.5rem);
 }
 .general-metric-value.metric-size-xlong {
-  font-size: clamp(1rem, 17.5cqw, 1.5rem);
+  font-size: clamp(0.72rem, 17.5cqw, 1.5rem);
 }
 .general-metric-unit.metric-size-normal {
-  font-size: clamp(0.65rem, 8.6cqw, 0.75rem);
+  font-size: clamp(0.58rem, 8.6cqw, 0.75rem);
 }
 .general-metric-unit.metric-size-long {
-  font-size: clamp(0.6rem, 8cqw, 0.75rem);
+  font-size: clamp(0.55rem, 8cqw, 0.75rem);
 }
 .general-metric-unit.metric-size-xlong {
-  font-size: clamp(0.55rem, 7cqw, 0.75rem);
+  font-size: clamp(0.5rem, 7cqw, 0.75rem);
 }
 
 .metric-heading-wrap {
@@ -972,13 +987,13 @@ onMounted(async () => {
 }
 
 @container (width < 8.5rem) {
-  .metric-heading-wrap > svg {
+  .metric-heading-wrap > .general-card-icon {
     display: none;
   }
 }
 
 @container (width < 5rem) {
-  .metric-heading-wrap > span {
+  .metric-heading-wrap > span:first-child {
     font-size: 11px;
     overflow-wrap: anywhere;
   }

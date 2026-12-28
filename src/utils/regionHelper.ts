@@ -3,8 +3,6 @@ import { locale } from '@/i18n'
 const regionCodePattern = /^[A-Z]{2}$/
 const regionNames = new Map<string, Intl.DisplayNames>()
 
-const REGION_FLAG_REGEX = /[\u{1F1E0}-\u{1F1FF}]{2}/gu
-
 // 地区emoji到名称的映射
 export const emojiToRegionMap: Record<string, { en: string, zh: string, code: string, aliases: string[] }> = {
   '🇭🇰': {
@@ -1632,13 +1630,6 @@ export function getRegionDisplayName(regionEmoji: string, language: string = loc
   }
   return names.of(regionInfo.code) ?? regionInfo.en
 }
-/**
- * 获取所有支持的地区emoji列表
- * @returns 地区emoji数组
- */
-export function getSupportedRegions(): string[] {
-  return Object.keys(emojiToRegionMap)
-}
 
 /**
  * 获取地区代码
@@ -1654,44 +1645,6 @@ export function getRegionCode(regionEmoji: string): string {
 }
 
 /**
- * 根据地区代码获取emoji
- * @param code 地区代码（如：HK, CN, US）
- * @returns 地区emoji
- */
-export function getEmojiByCode(code: string): string {
-  const upperCode = code.toUpperCase()
-  for (const [emoji, info] of Object.entries(emojiToRegionMap)) {
-    if (info.code === upperCode) {
-      return emoji
-    }
-  }
-  return code
-}
-
-/**
- * 根据搜索词查找匹配的地区
- * @param searchTerm 搜索词
- * @returns 匹配的地区信息数组
- */
-export function searchRegions(searchTerm: string): Array<{ emoji: string, en: string, zh: string, code: string }> {
-  const results: Array<{ emoji: string, en: string, zh: string, code: string }> = []
-  const lowerSearchTerm = searchTerm.toLowerCase().trim()
-
-  for (const [emoji, info] of Object.entries(emojiToRegionMap)) {
-    if (isRegionMatch(emoji, lowerSearchTerm)) {
-      results.push({
-        emoji,
-        en: info.en,
-        zh: info.zh,
-        code: info.code,
-      })
-    }
-  }
-
-  return results
-}
-
-/**
  * 根据别名或代码获取地区信息
  * @param aliasOrCode 别名或代码（如：hk, HK, 香港, hongkong）
  * @returns 地区信息，如果未找到则返回 null
@@ -1702,25 +1655,4 @@ export function getRegionByAlias(aliasOrCode: string): { emoji: string, en: stri
     return null
 
   return { emoji: regionInfo.emoji, en: regionInfo.en, zh: regionInfo.zh, code: regionInfo.code }
-}
-
-/**
- * 从文本中提取地区emoji
- * @param text 包含地区emoji的文本
- * @returns 提取到的地区emoji数组
- */
-export function extractRegionEmojis(text: string): string[] {
-  const emojis: string[] = []
-  // 匹配国旗emoji（由两个区域指示符字符组成）
-  const matches = text.match(REGION_FLAG_REGEX)
-
-  if (matches) {
-    for (const match of matches) {
-      if (emojiToRegionMap[match]) {
-        emojis.push(match)
-      }
-    }
-  }
-
-  return emojis
 }

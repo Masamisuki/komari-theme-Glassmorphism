@@ -38,6 +38,8 @@ let authSession: AuthSession = {
   lastVerifiedAt: 0,
 }
 let verifyPromise: Promise<AuthSession> | null = null
+// 代次守卫：显式登录态更新后，在途 verifyLogin 的旧结果不得覆盖它
+let authGeneration = 0
 
 function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
@@ -57,15 +59,8 @@ export function getAuthSession(): AuthSession {
   return authSession
 }
 
-export function isAuthenticated(): boolean {
-  return authSession.authenticated
-}
-
-export function getCurrentUser(): MeInfo | null {
-  return authSession.user
-}
-
 export function setAuthSessionFromLogin(loggedIn: boolean, user: MeInfo | null = null): AuthSession {
+  authGeneration += 1
   authSession = {
     status: loggedIn ? 'authenticated' : 'guest',
     authenticated: loggedIn,
@@ -84,10 +79,15 @@ export async function verifyLogin(options: VerifyLoginOptions = {}): Promise<Aut
   if (verifyPromise)
     return verifyPromise
 
+  const generation = authGeneration
   verifyPromise = getSharedApi().getMe().then((user) => {
+    if (generation !== authGeneration)
+      return authSession
     authSession = createSessionFromMe(user)
     return authSession
   }).catch((error) => {
+    if (generation !== authGeneration)
+      return authSession
     authSession = {
       status: 'error',
       authenticated: false,

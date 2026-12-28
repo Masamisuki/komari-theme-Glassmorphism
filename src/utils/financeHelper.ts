@@ -86,15 +86,6 @@ const EXCHANGE_RATE_APIS = [
   },
 ] as const
 
-async function safeJson(response: Response): Promise<unknown> {
-  try {
-    return await response.json()
-  }
-  catch {
-    return null
-  }
-}
-
 export function normalizeCurrency(currency: string | null | undefined): CurrencyCode {
   const value = String(currency || 'CNY').trim().toUpperCase()
 
@@ -435,33 +426,62 @@ export function getPriceCNY(node: NodeData, exchangeRates: ExchangeRates): numbe
 }
 
 async function fetchExchangeRates(): Promise<ExchangeRates | null> {
-  // 两家并行竞速，谁先返回有效汇率用谁，不再串行各等 5 秒
+  // 两家并行竞速，谁先返回有效汇率用谁，不再串行各等 5 秒；
+  // 赢家出现后立即 abort 输家，不让它在后台继续占连接/读 body。
+  const controllers = EXCHANGE_RATE_APIS.map(() => new AbortController())
+  let winnerSettled = false
   try {
-    return await Promise.any(EXCHANGE_RATE_APIS.map(async (api) => {
-      const response = await fetchWithTimeout(api.url)
-      if (!response.ok)
-        throw new Error(`Exchange rate request failed: ${response.status}`)
-      const data = await safeJson(response)
-      const rates = sanitizeExchangeRates(api.parse(data))
-      if (!rates)
-        throw new Error('Exchange rate payload invalid')
-      return rates
+    return await Promise.any(EXCHANGE_RATE_APIS.map(async (api, index) => {
+      try {
+        const data = await fetchJsonWithTimeout(api.url, controllers[index]!.signal)
+        const rates = sanitizeExchangeRates(api.parse(data))
+        if (!rates)
+          throw new Error('Exchange rate payload invalid')
+        winnerSettled = true
+        for (const [otherIndex, controller] of controllers.entries()) {
+          if (otherIndex !== index)
+            controller.abort()
+        }
+        return rates
+      }
+      catch (error) {
+        // 被赢家 abort 的输家不算失败，不刷日志；真失败（超时/HTTP/数据无效）留痕。
+        if (!winnerSettled)
+          console.warn(`[finance] exchange rate source failed: ${api.url}`, error)
+        throw error
+      }
     }))
   }
   catch {
+    console.warn('[finance] all exchange rate sources failed, falling back to cache/default rates')
     return null
   }
 }
 
-async function fetchWithTimeout(url: string, timeoutMs = 5000): Promise<Response> {
+/**
+ * 请求 + 读 body 全程纳入超时：响应头到了但 body 停滞同样 abort，
+ * 不能在拿到响应头后就清掉 timer。外部 signal 用于竞速输家取消。
+ */
+async function fetchJsonWithTimeout(url: string, signal?: AbortSignal, timeoutMs = 5000): Promise<unknown> {
   const controller = new AbortController()
   const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs)
+  const onAbort = () => controller.abort()
+  if (signal?.aborted)
+    controller.abort()
+  else
+    signal?.addEventListener('abort', onAbort, { once: true })
 
   try {
-    return await fetch(url, { signal: controller.signal })
+    const response = await fetch(url, { signal: controller.signal })
+    if (!response.ok) {
+      void response.body?.cancel().catch(() => {})
+      throw new Error(`Exchange rate request failed: ${response.status}`)
+    }
+    return await response.json()
   }
   finally {
     window.clearTimeout(timeoutId)
+    signal?.removeEventListener('abort', onAbort)
   }
 }
 

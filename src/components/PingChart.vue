@@ -1194,9 +1194,18 @@ const pingChartOption = computed(() => {
   const taskListMaxHeight = typeof window === 'undefined'
     ? 150
     : Math.max(96, Math.min(160, Math.floor(window.innerHeight * 0.22)))
+  // 削峰/断点开启时延迟是平滑/插值显示值，tooltip 须标注，不能冒充原始采样
+  const latencyDisplayMark = cutPeak.value && connectBreaks.value
+    ? '平滑/插值'
+    : cutPeak.value
+      ? '平滑'
+      : connectBreaks.value
+        ? '插值'
+        : ''
+  const latencyColumnWidth = latencyDisplayMark ? '98px' : '58px'
   const tooltipGridColumns = showLoss.value
-    ? '8px minmax(64px,1fr) 58px 90px'
-    : '8px minmax(64px,1fr) 58px'
+    ? `8px minmax(64px,1fr) ${latencyColumnWidth} 90px`
+    : `8px minmax(64px,1fr) ${latencyColumnWidth}`
   const tooltipRowStyle = `display:grid;grid-template-columns:${tooltipGridColumns};column-gap:12px;align-items:center;width:100%;min-height:22px;box-sizing:border-box`
   const tooltipNumericStyle = 'display:block;width:100%;justify-self:end;text-align:right;font-weight:600;font-variant-numeric:tabular-nums'
   const tooltipHtmlCache = new Map<string, string>()
@@ -1254,7 +1263,7 @@ const pingChartOption = computed(() => {
           const loss = normalizeLossValue(rowData[`loss:${task.id}`])
           const lossColor = getLossStatusColor(loss)
           const colorDot = `<span style="display:block;width:8px;height:8px;border-radius:50%;background:${color}"></span>`
-          const latencyText = latency === null ? '-' : `${Math.round(latency)} ms`
+          const latencyText = latency === null ? '-' : `${Math.round(latency)} ms${latencyDisplayMark ? ` · ${latencyDisplayMark}` : ''}`
           const lossText = loss === null ? '丢包 -' : `丢包 ${loss.toFixed(2)}%`
           taskRows += `<div style="${tooltipRowStyle}">${colorDot}<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapedName}</span><span style="${tooltipNumericStyle}">${latencyText}</span>${showLoss.value ? `<span style="${tooltipNumericStyle};color:${lossColor}">${lossText}</span>` : ''}</div>`
         }

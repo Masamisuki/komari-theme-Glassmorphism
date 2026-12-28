@@ -252,6 +252,9 @@ test('detail ping tasks follow the backend task order', async ({ page }) => {
   await expect(taskCards.nth(1)).toHaveAttribute('data-ping-task-id', '10')
   await expect(taskCards.nth(2)).toHaveAttribute('data-ping-task-id', '20')
   await expect(taskCards).toContainText(['浙江移动', '浙江联通', '浙江电信'])
+  // 削峰平滑与断点连线默认开启
+  await expect(page.getByRole('button', { name: /削峰平滑/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: /断点连线/ })).toHaveAttribute('aria-pressed', 'true')
 })
 
 for (const scenario of [

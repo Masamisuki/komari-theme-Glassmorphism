@@ -240,13 +240,14 @@ class InitManager {
    * 获取用户信息
    */
   private async fetchUserInfo(): Promise<void> {
+    const requestSeq = this.appStore.beginLoginStateRequest()
     try {
       const api = getSharedApi()
       const userInfo = await api.getMe()
-      this.appStore.updateLoginState(userInfo.logged_in, userInfo)
+      this.appStore.updateLoginState(userInfo.logged_in, userInfo, requestSeq)
     }
     catch (error) {
-      this.appStore.updateLoginState(false)
+      this.appStore.updateLoginState(false, null, requestSeq)
       console.error('[InitManager] Failed to fetch user info:', error)
       // 非关键错误，继续初始化
     }
@@ -565,13 +566,6 @@ export async function retryInitApp(): Promise<boolean> {
   }
 
   return initManager.retry()
-}
-
-/**
- * 获取初始化管理器实例
- */
-export function getInitManager(): InitManager | null {
-  return initManager
 }
 
 /**

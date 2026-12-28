@@ -164,7 +164,3 @@ export function analyzeDiskPrediction(records: readonly StatusRecord[], fallback
     },
   }
 }
-
-export function buildDiskPrediction(records: readonly StatusRecord[], fallbackDiskTotal = 0): NodeDiskPrediction | null {
-  return analyzeDiskPrediction(records, fallbackDiskTotal).prediction
-}

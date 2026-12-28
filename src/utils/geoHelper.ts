@@ -256,10 +256,455 @@ export const COORD_MAP: Record<string, [number, number]> = {
 }
 
 const ISO_CODE_REGEX = /^[A-Z]{2}$/
+/** 文本中任意位置的国旗 emoji（两个区域指示符）。 */
+const FLAG_EMOJI_REGEX = /[\u{1F1E0}-\u{1F1FF}]{2}/u
+/** 独立成词的 2 字母代码，如 "HK 香港" / "香港 HK" / "HK-01"。 */
+const ISO_TOKEN_REGEX = /(?:^|[^A-Z])([A-Z]{2})(?=$|[^A-Z])/gi
+
+/**
+ * 非国家 region：欧盟 / 联合国 / 亚太 / 未知等。它们没有可对照的单一国家，
+ * 在线结果不应按国家一致性校验（否则 EU 节点在德国会被误杀回落）。
+ * 展示层仍可保留该代码（如 EU 旗帜），只是不参与校验与坐标回落。
+ */
+const NON_COUNTRY_REGION_CODES = new Set(['EU', 'UN', 'AP', 'ZZ', 'XX', 'A1', 'A2'])
+
+export function isNonCountryRegionCode(code: string | null | undefined): boolean {
+  return !!code && NON_COUNTRY_REGION_CODES.has(code.trim().toUpperCase())
+}
+
+/**
+ * 国家等价组：服务商对同一 IP 常在组内互报（如香港 IP 报 CN、台湾 IP 报 CN），
+ * 组内互认不算定位错国家。GB/UK 由 normalizeCountryCode 直接归一，不在此列。
+ */
+const COUNTRY_EQUIVALENCE_GROUPS: string[][] = [
+  ['CN', 'HK', 'MO', 'TW'],
+]
+
+/** 常见三字母代码（自定义接口可能回 HKG / CHN / USA 而非两字母）。 */
+const ALPHA3_TO_ALPHA2: Record<string, string> = {
+  CHN: 'CN',
+  HKG: 'HK',
+  MAC: 'MO',
+  TWN: 'TW',
+  JPN: 'JP',
+  KOR: 'KR',
+  PRK: 'KP',
+  SGP: 'SG',
+  MYS: 'MY',
+  THA: 'TH',
+  VNM: 'VN',
+  PHL: 'PH',
+  IDN: 'ID',
+  IND: 'IN',
+  AUS: 'AU',
+  NZL: 'NZ',
+  USA: 'US',
+  CAN: 'CA',
+  MEX: 'MX',
+  BRA: 'BR',
+  ARG: 'AR',
+  GBR: 'GB',
+  IRL: 'IE',
+  FRA: 'FR',
+  DEU: 'DE',
+  NLD: 'NL',
+  BEL: 'BE',
+  LUX: 'LU',
+  CHE: 'CH',
+  AUT: 'AT',
+  ITA: 'IT',
+  ESP: 'ES',
+  PRT: 'PT',
+  GRC: 'GR',
+  POL: 'PL',
+  CZE: 'CZ',
+  SVK: 'SK',
+  HUN: 'HU',
+  ROU: 'RO',
+  BGR: 'BG',
+  HRV: 'HR',
+  SVN: 'SI',
+  SWE: 'SE',
+  NOR: 'NO',
+  DNK: 'DK',
+  FIN: 'FI',
+  ISL: 'IS',
+  EST: 'EE',
+  LVA: 'LV',
+  LTU: 'LT',
+  RUS: 'RU',
+  UKR: 'UA',
+  BLR: 'BY',
+  TUR: 'TR',
+  ARE: 'AE',
+  SAU: 'SA',
+  QAT: 'QA',
+  KWT: 'KW',
+  ISR: 'IL',
+  EGY: 'EG',
+  ZAF: 'ZA',
+  NGA: 'NG',
+  KEN: 'KE',
+  PAK: 'PK',
+  BGD: 'BD',
+  LKA: 'LK',
+  NPL: 'NP',
+  KHM: 'KH',
+  LAO: 'LA',
+  MMR: 'MM',
+  BRN: 'BN',
+  MNG: 'MN',
+  KAZ: 'KZ',
+  UZB: 'UZ',
+  GEO: 'GE',
+  ARM: 'AM',
+  AZE: 'AZ',
+  CHL: 'CL',
+  COL: 'CO',
+  PER: 'PE',
+  VEN: 'VE',
+  ECU: 'EC',
+  URY: 'UY',
+  PRY: 'PY',
+  BOL: 'BO',
+  CRI: 'CR',
+  PAN: 'PA',
+  GTM: 'GT',
+  DOM: 'DO',
+  CUB: 'CU',
+  JAM: 'JM',
+  MAR: 'MA',
+  DZA: 'DZ',
+  TUN: 'TN',
+  LBY: 'LY',
+  GHA: 'GH',
+  ETH: 'ET',
+  TZA: 'TZ',
+  AGO: 'AO',
+  MOZ: 'MZ',
+  MDG: 'MG',
+  CMR: 'CM',
+  CIV: 'CI',
+  SEN: 'SN',
+  MLT: 'MT',
+  CYP: 'CY',
+  MCO: 'MC',
+  LIE: 'LI',
+  AND: 'AD',
+  SMR: 'SM',
+  VAT: 'VA',
+  FJI: 'FJ',
+  PNG: 'PG',
+  GUM: 'GU',
+  PRI: 'PR',
+  VIR: 'VI',
+  BMU: 'BM',
+  CYM: 'KY',
+  BHS: 'BS',
+  TTO: 'TT',
+  BRB: 'BB',
+  ABW: 'AW',
+  CUW: 'CW',
+  GRL: 'GL',
+  FRO: 'FO',
+  GIB: 'GI',
+  IMN: 'IM',
+  JEY: 'JE',
+  GGY: 'GG',
+  XKX: 'XK',
+}
+
+/** 名称别名里没有、但接口常回的写法。键为 foldCountryName 后的形式。 */
+const COUNTRY_NAME_OVERRIDES: Record<string, string> = {
+  'uk': 'GB',
+  'great britain': 'GB',
+  'united kingdom of great britain and northern ireland': 'GB',
+  'usa': 'US',
+  'u s a': 'US',
+  'united states of america': 'US',
+  'prc': 'CN',
+  'peoples republic of china': 'CN',
+  'people s republic of china': 'CN',
+  'hong kong sar': 'HK',
+  'hong kong special administrative region': 'HK',
+  'macao': 'MO',
+  'macao sar': 'MO',
+  'republic of china': 'TW',
+  'chinese taipei': 'TW',
+  'taiwan province of china': 'TW',
+  'uae': 'AE',
+  'united arab emirates': 'AE',
+  'south korea': 'KR',
+  'republic of korea': 'KR',
+  'korea republic of': 'KR',
+  'north korea': 'KP',
+  'democratic peoples republic of korea': 'KP',
+  'russian federation': 'RU',
+  'viet nam': 'VN',
+  'iran islamic republic of': 'IR',
+  'islamic republic of iran': 'IR',
+  'syrian arab republic': 'SY',
+  'lao peoples democratic republic': 'LA',
+  'bolivia plurinational state of': 'BO',
+  'venezuela bolivarian republic of': 'VE',
+  'moldova republic of': 'MD',
+  'tanzania united republic of': 'TZ',
+  'czech republic': 'CZ',
+  'slovak republic': 'SK',
+  'holland': 'NL',
+  'european union': 'EU',
+  'united nations': 'UN',
+  'asia pacific': 'AP',
+  'unknown': 'ZZ',
+}
+
+const COMBINING_MARKS_REGEX = /[\u0300-\u036F]/g
+const NON_NAME_CHARS_REGEX = /[^a-z0-9\u4E00-\u9FFF]+/g
+const WHITESPACE_REGEX = /\s+/g
+const HAN_REGEX = /[\u4E00-\u9FFF]/
+const ALPHA3_REGEX = /^[A-Z]{3}$/
+
+/** 折叠大小写 / 重音 / 标点，使 "Côte d'Ivoire" 与别名表可比。 */
+function foldCountryName(value: string): string {
+  return value
+    .normalize('NFKD')
+    .replace(COMBINING_MARKS_REGEX, '')
+    .toLowerCase()
+    .replace(NON_NAME_CHARS_REGEX, ' ')
+    .trim()
+    .replace(WHITESPACE_REGEX, ' ')
+}
+
+interface CountryNameEntry { folded: string, code: string, isHan: boolean }
+
+let countryNameIndex: { exact: Map<string, string>, substring: CountryNameEntry[] } | null = null
+
+function buildCountryNameIndex(): NonNullable<typeof countryNameIndex> {
+  if (countryNameIndex)
+    return countryNameIndex
+  const exact = new Map<string, string>()
+  const substring: CountryNameEntry[] = []
+  const seenSubstring = new Set<string>()
+  for (const info of Object.values(emojiToRegionMap)) {
+    // UK 在个别条目里可能以别名出现，统一归一到 GB；EU/UN 保留原码供展示。
+    const code = info.code === 'UK' ? 'GB' : info.code
+    for (const name of [info.en, info.zh, ...info.aliases]) {
+      const folded = foldCountryName(name)
+      if (!folded)
+        continue
+      // 先到先得：别名表里靠前的条目通常是该别名的主归属（如 korea→KR）。
+      if (!exact.has(folded))
+        exact.set(folded, code)
+      const isHan = HAN_REGEX.test(folded)
+      // 子串匹配只收足够长的名字，避免 2 字母代码在词内误命中（如 "us" in "australia"）。
+      if ((isHan && folded.length >= 2) || (!isHan && folded.length >= 4)) {
+        const key = `${folded}:${code}`
+        if (!seenSubstring.has(key)) {
+          seenSubstring.add(key)
+          substring.push({ folded, code, isHan })
+        }
+      }
+    }
+  }
+  for (const [name, code] of Object.entries(COUNTRY_NAME_OVERRIDES))
+    exact.set(name, code)
+  // 长别名优先："north korea" 胜过 "korea"，"nigeria" 胜过 "niger"。
+  substring.sort((a, b) => b.folded.length - a.folded.length)
+  countryNameIndex = { exact, substring }
+  return countryNameIndex
+}
+
+/**
+ * 把任意国家写法归一为 ISO 2 字母代码：代码本身、UK→GB、三字母代码、
+ * 英文/中文国家名（含 "Hong Kong SAR" 这类带后缀写法）。
+ * 无法识别返回 null（调用方应降权处理，而不是当作定位错国家直接拒绝）。
+ * EU/UN 等非国家代码原样返回，是否参与校验由 isNonCountryRegionCode 决定。
+ */
+export function normalizeCountryCode(value: string | null | undefined): string | null {
+  if (!value)
+    return null
+  const trimmed = value.trim()
+  if (!trimmed)
+    return null
+
+  const upper = trimmed.toUpperCase()
+  if (upper === 'UK')
+    return 'GB'
+  if (ISO_CODE_REGEX.test(upper) && (upper in COORD_MAP || NON_COUNTRY_REGION_CODES.has(upper)))
+    return upper
+  if (ALPHA3_REGEX.test(upper) && ALPHA3_TO_ALPHA2[upper])
+    return ALPHA3_TO_ALPHA2[upper]!
+
+  const folded = foldCountryName(trimmed)
+  if (!folded)
+    return null
+  const { exact, substring } = buildCountryNameIndex()
+  const exactHit = exact.get(folded)
+  if (exactHit)
+    return exactHit
+  // 带后缀/前缀的名称："Hong Kong SAR, China"、"香港特别行政区"。
+  const padded = ` ${folded} `
+  for (const entry of substring) {
+    if (entry.isHan ? folded.includes(entry.folded) : padded.includes(` ${entry.folded} `))
+      return entry.code
+  }
+  return null
+}
+
+/** 两国家代码是否等价（归一后相同，或同属等价组）。非国家代码不与任何国家等价。 */
+export function countryCodesEquivalent(a: string | null | undefined, b: string | null | undefined): boolean {
+  const codeA = normalizeCountryCode(a)
+  const codeB = normalizeCountryCode(b)
+  if (!codeA || !codeB || isNonCountryRegionCode(codeA) || isNonCountryRegionCode(codeB))
+    return false
+  if (codeA === codeB)
+    return true
+  return COUNTRY_EQUIVALENCE_GROUPS.some(group => group.includes(codeA) && group.includes(codeB))
+}
+
+export type CountryMatch = 'match' | 'mismatch' | 'unknown'
+
+/**
+ * 在线结果国家与后台 region 的对照结论：
+ * - region 缺失或为 EU/UN 等非国家代码：无可对照，直接 match（接受在线结果）；
+ * - 在线结果没给国家或给了无法识别的名称：unknown（降权/守卫，不直接拒绝）；
+ * - 等价组内互认：match；其余明确不同：mismatch。
+ */
+export function classifyCountryMatch(
+  expected: string | null | undefined,
+  actual: string | null | undefined,
+): CountryMatch {
+  const expectedCode = normalizeCountryCode(expected)
+  if (!expectedCode || isNonCountryRegionCode(expectedCode))
+    return 'match'
+  const actualCode = normalizeCountryCode(actual)
+  if (!actualCode || isNonCountryRegionCode(actualCode))
+    return 'unknown'
+  return countryCodesEquivalent(expectedCode, actualCode) ? 'match' : 'mismatch'
+}
+
+function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const toRad = (deg: number) => deg * Math.PI / 180
+  const dLat = toRad(lat2 - lat1)
+  const dLng = toRad(lng2 - lng1)
+  const a = Math.sin(dLat / 2) ** 2
+    + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2
+  return 6371 * 2 * Math.asin(Math.min(1, Math.sqrt(a)))
+}
+
+/** 大国质心到边境城市可达数千公里，守卫半径需放宽，否则正确坐标会被误拒。 */
+const LARGE_COUNTRY_CODES = new Set([
+  'RU',
+  'US',
+  'CA',
+  'CN',
+  'AU',
+  'BR',
+  'KZ',
+  'DZ',
+  'CD',
+  'SA',
+  'MX',
+  'ID',
+  'SD',
+  'LY',
+  'IR',
+  'MN',
+  'PE',
+  'TD',
+  'NE',
+  'AO',
+  'ML',
+  'ZA',
+  'CO',
+  'ET',
+  'BO',
+  'MR',
+  'EG',
+  'TZ',
+  'NG',
+  'VE',
+  'PK',
+  'TR',
+  'CL',
+  'AR',
+  'GL',
+  'MM',
+  'AF',
+  'SO',
+  'UA',
+  'MG',
+  'KE',
+  'YE',
+  'TH',
+  'ES',
+  'TM',
+  'CM',
+  'PG',
+  'SE',
+  'NO',
+  'FI',
+  'JP',
+  'VN',
+  'MY',
+  'PH',
+  'IT',
+  'NZ',
+  'UZ',
+  'MA',
+  'IQ',
+  'PY',
+  'ZW',
+  'DE',
+  'PL',
+  'OM',
+])
+
+/**
+ * 无国家信息时坐标是否落在 region 国家的合理半径内。
+ * 用于守卫空 countryCode 的结果：香港节点被定位到拉脱维亚时坐标离 HK 质心
+ * 七千多公里，应拒绝；正常城市坐标在半径内放行。无对照国家时不守卫。
+ */
+export function isCoordPlausibleForCountry(
+  code: string | null | undefined,
+  lat: number,
+  lng: number,
+): boolean {
+  const normalized = normalizeCountryCode(code)
+  if (!normalized || isNonCountryRegionCode(normalized))
+    return true
+  const centroid = COORD_MAP[normalized]
+  if (!centroid)
+    return true
+  // 等价组内任一质心都算数：region=CN 时香港坐标离 CN 质心近、离 HK 更近。
+  const candidates = COUNTRY_EQUIVALENCE_GROUPS.find(group => group.includes(normalized)) ?? [normalized]
+  const radiusKm = LARGE_COUNTRY_CODES.has(normalized) ? 4500 : 2500
+  return candidates.some((candidate) => {
+    const coord = COORD_MAP[candidate]
+    return coord ? haversineKm(lat, lng, coord[0], coord[1]) <= radiusKm : false
+  })
+}
+
+/**
+ * 一份在线 geo 是否可与该 region 一起展示（落点/国旗一致）：
+ * 国家明确冲突不可用；国家未知时坐标须落在合理半径内。
+ */
+export function isGeoConsistentWithRegion(
+  regionCode: string | null | undefined,
+  geo: { lat: number, lng: number, countryCode?: string },
+): boolean {
+  const verdict = classifyCountryMatch(regionCode, geo.countryCode)
+  if (verdict === 'match')
+    return true
+  if (verdict === 'mismatch')
+    return false
+  return isCoordPlausibleForCountry(regionCode, geo.lat, geo.lng)
+}
 
 /**
  * 从节点 region 字段提取 ISO 2 字母代码。
- * 支持：emoji 国旗、ISO 代码字符串、大小写、空白填充。
+ * 支持：emoji 国旗（可带后缀，如 "🇭🇰 香港"）、ISO 代码（可带后缀，如 "HK 香港"）、
+ * UK→GB、EU/UN 等非国家代码、国家名（"香港" / "Hong Kong"）。
  */
 export function getCountryCodeFromRegion(region: string | undefined | null): string | null {
   if (!region)
@@ -268,14 +713,26 @@ export function getCountryCodeFromRegion(region: string | undefined | null): str
   if (!trimmed)
     return null
 
-  // 国旗 emoji → ISO 代码
-  const info = emojiToRegionMap[trimmed]
-  if (info)
-    return info.code
+  // 国旗 emoji 出现在任意位置都算数，后缀文字不影响提取。
+  const flag = trimmed.match(FLAG_EMOJI_REGEX)?.[0]
+  if (flag) {
+    const info = emojiToRegionMap[flag]
+    if (info)
+      return info.code === 'UK' ? 'GB' : info.code
+  }
 
-  const upper = trimmed.toUpperCase()
-  if (ISO_CODE_REGEX.test(upper) && upper in COORD_MAP)
-    return upper
+  const exact = normalizeCountryCode(trimmed)
+  if (exact)
+    return exact
+
+  // 带后缀的代码："HK 香港" / "香港 HK" / "EU West"。
+  for (const match of trimmed.matchAll(ISO_TOKEN_REGEX)) {
+    const token = match[1]!.toUpperCase()
+    if (token === 'UK')
+      return 'GB'
+    if (token in COORD_MAP || NON_COUNTRY_REGION_CODES.has(token))
+      return token
+  }
 
   return null
 }
@@ -284,7 +741,8 @@ export function getCountryCodeFromRegion(region: string | undefined | null): str
  * 按 ISO 代码取坐标，返回 null 表示无法定位。
  */
 export function getCoordByCode(code: string | null | undefined): [number, number] | null {
-  if (!code)
+  const normalized = normalizeCountryCode(code)
+  if (!normalized || isNonCountryRegionCode(normalized))
     return null
-  return COORD_MAP[code] ?? null
+  return COORD_MAP[normalized] ?? null
 }

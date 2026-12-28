@@ -14,6 +14,7 @@ import Header from './components/Header.vue'
 import LoadingCover from './components/LoadingCover.vue'
 import Provider from './components/Provider.vue'
 
+const TRAILING_SLASH_REGEX = /\/$/
 const appStore = useAppStore()
 useVisitorPageAudit()
 
@@ -42,10 +43,18 @@ async function retryConnection(): Promise<void> {
 }
 
 onMounted(async () => {
-  // 首页 chunk 与启动接口并行下载，避免接口返回后才开始拉 HomeView/卡片代码的串行等待
-  void import('@/views/HomeView.vue')
-  void import('@/components/NodeCard.vue')
-  void import('@/components/NodeGeneralCards.vue')
+  // 首页 chunk 与启动接口并行下载，避免接口返回后才开始拉 HomeView/卡片代码的串行等待。
+  // 只在首页路由预取：详情页直达时不抢详情 chunk 的带宽（初始导航未确认前
+  // route 仍是 START_LOCATION，故按 location.pathname 判断，兼容 BASE_URL 前缀）。
+  const base = import.meta.env.BASE_URL.replace(TRAILING_SLASH_REGEX, '')
+  const path = base && (location.pathname === base || location.pathname.startsWith(`${base}/`))
+    ? location.pathname.slice(base.length) || '/'
+    : location.pathname
+  if (path === '/' || path === '/index.html') {
+    void import('@/views/HomeView.vue')
+    void import('@/components/NodeCard.vue')
+    void import('@/components/NodeGeneralCards.vue')
+  }
   try {
     await initApp()
     await nextTick()

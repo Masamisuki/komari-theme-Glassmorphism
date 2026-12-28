@@ -489,6 +489,10 @@ function buildNodeMetadataItems(node: NodeData): NodeMetadataItem[] {
                         :class="item.class"
                       >
                         <img v-if="item.flagSrc" :src="item.flagSrc" :alt="item.value" class="size-3.5 rounded-[2px] shrink-0">
+                        <img
+                          v-else-if="item.icon?.startsWith('data:')" :src="item.icon" :alt="item.value"
+                          class="size-[11px] rounded-[2px] object-contain shrink-0" loading="lazy"
+                        >
                         <Icon v-else-if="item.icon" :icon="item.icon" width="11" height="11" class="shrink-0" />
                         <span class="truncate">{{ item.value }}</span>
                       </Badge>

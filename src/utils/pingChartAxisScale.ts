@@ -27,21 +27,6 @@ function niceStep(rawStep: number): number {
   return step * magnitude
 }
 
-function collectFiniteValues(
-  rows: ReadonlyArray<Record<string, unknown>>,
-  taskIds: ReadonlyArray<number>,
-): number[] {
-  const values: number[] = []
-  for (const row of rows) {
-    for (const taskId of taskIds) {
-      const value = row[taskId]
-      if (typeof value === 'number' && Number.isFinite(value))
-        values.push(value)
-    }
-  }
-  return values
-}
-
 /** 按给定的有限数值集合计算 Y 轴范围，供任意延迟图表复用。 */
 export function resolveValueAxisScale(values: ReadonlyArray<number | null | undefined>): PingAxisScale | undefined {
   const finite = values.filter((value): value is number => typeof value === 'number' && Number.isFinite(value))
@@ -61,18 +46,4 @@ function resolveScaleFromExtrema(dataMin: number, dataMax: number): PingAxisScal
   const max = Math.ceil((center + span / 2) / step) * step
 
   return max > min ? { min, max } : undefined
-}
-
-/**
- * 计算延迟图的 Y 轴范围。无有效数据时返回 undefined，交给 ECharts 自动缩放。
- */
-export function resolvePingAxisScale(
-  rows: ReadonlyArray<Record<string, unknown>>,
-  taskIds: ReadonlyArray<number>,
-): PingAxisScale | undefined {
-  const values = collectFiniteValues(rows, taskIds)
-  if (!values.length)
-    return undefined
-
-  return resolveScaleFromExtrema(Math.min(...values), Math.max(...values))
 }

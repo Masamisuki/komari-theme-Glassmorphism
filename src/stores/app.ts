@@ -644,6 +644,15 @@ function parseGlassCustomColors(settings: ThemeSettings): GlassCustomColors {
 const useAppStore = defineStore('app', () => {
   const loading = ref<boolean>(true)
 
+  // 语言已固定 zh-CN（v3.6.28 移除切换器）：清理旧版本遗留的语言偏好键
+  try {
+    localStorage.removeItem('theme:status-language:v1')
+    localStorage.removeItem('theme:language')
+  }
+  catch {
+    // localStorage 不可用（隐私模式等）时忽略
+  }
+
   // 使用 VueUse 的 useStorageAsync 实现自动持久化
   // 手动切换只管当次会话，不持久化：刷新后恢复后台默认主题模式。
   const themeMode = ref<ThemeMode>('auto')
@@ -1037,17 +1046,31 @@ const useAppStore = defineStore('app', () => {
     return session
   }
 
-  function updateLoginState(loggedIn: boolean, user?: MeInfo | null) {
+  // 用户信息请求序号守卫：重试/并发请求时只有最新一次的结果可写登录态，
+  // 慢返回的旧响应（或其失败）不得覆盖较新的登录态。
+  let loginStateRequestSeq = 0
+  function beginLoginStateRequest(): number {
+    loginStateRequestSeq += 1
+    return loginStateRequestSeq
+  }
+
+  function updateLoginState(loggedIn: boolean, user?: MeInfo | null, requestSeq?: number) {
+    if (requestSeq !== undefined && requestSeq !== loginStateRequestSeq)
+      return
+    if (requestSeq === undefined)
+      loginStateRequestSeq += 1 // 显式更新（如 401 登出）使在途用户信息请求失效
     setAuthSessionFromLogin(loggedIn, user ?? null)
     syncAuthState()
   }
 
   async function verifyLoginState(options?: VerifyLoginOptions): Promise<boolean> {
+    beginLoginStateRequest() // 本次验证较新，使在途用户信息请求失效
     await verifyLogin(options)
     return syncAuthState().authenticated
   }
 
   async function requireLoginPermission(permission: PermissionKey, options?: VerifyLoginOptions): Promise<boolean> {
+    beginLoginStateRequest()
     const result = await requirePermission(permission, options)
     syncAuthState()
     return result.granted
@@ -1131,6 +1154,7 @@ const useAppStore = defineStore('app', () => {
     connectionError,
     homeScrollPosition,
     updateThemeMode,
+    beginLoginStateRequest,
     updateLoginState,
     verifyLoginState,
     requireLoginPermission,

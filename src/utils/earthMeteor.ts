@@ -3,7 +3,6 @@ export const EARTH_METEOR_INTERVAL_MS = 5000
 export const EARTH_METEOR_BATCH_GAP_MS = 650
 export const EARTH_METEOR_FLIGHT_MS = 3200
 export const EARTH_METEOR_DASH_LENGTH = 2 / 3
-export const EARTH_METEOR_DASH_GAP = 2
 export const EARTH_METEOR_SVG_STROKE = 1.6
 
 export interface EarthMeteorColors {

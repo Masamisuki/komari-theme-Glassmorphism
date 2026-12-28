@@ -15,10 +15,6 @@ export function getAuditLogsRequestKey(page = 1, limit = DEFAULT_AUDIT_LOG_LIMIT
   return `audit:logs:${page}:${limit}:${msgType?.trim() || 'all'}`
 }
 
-export function abortAuditLogs(page = 1, limit = DEFAULT_AUDIT_LOG_LIMIT, msgType?: string): void {
-  requestManager.abort(getAuditLogsRequestKey(page, limit, msgType))
-}
-
 export async function loadAuditLogs(params: { page?: number | string, limit?: number | string, msgType?: string } = {}): Promise<AuditLogsResponse> {
   const page = normalizePositiveInteger(params.page, 1)
   const limit = normalizePositiveInteger(params.limit, DEFAULT_AUDIT_LOG_LIMIT)

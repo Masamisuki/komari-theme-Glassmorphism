@@ -116,7 +116,7 @@
     },
     "exportSecondaryPassword": {
       "name": "Extra password for snapshot exports",
-      "help": "Optionally prompt signed-in users for a second password before exporting a snapshot. Leave this blank to require sign-in only. The browser checks this password."
+      "help": "Optionally prompt signed-in users for a second password before exporting a snapshot. Leave this blank to require sign-in only. The browser checks this password. Warning: it is stored in plain text in the public theme configuration, so anyone who can view the configuration can see it. Do not reuse a real or important password; use a dedicated one."
     },
     "disablePageAnimation": {
       "name": "Reduce page animations",

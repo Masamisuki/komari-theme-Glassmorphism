@@ -25,19 +25,9 @@ Check server health at a glance and choose which live metrics to show on your da
 
 ---
 
-**Status page language**
+**Interface language**
 
-In Komari Admin, open Glassmorphism Theme Management. Use “Status page language” to choose Simplified Chinese (`zh-CN`, the default) or English (`en-US`). Save your changes and reload the status page. The dashboard and node pages use this language by default.
-
-Visitors can switch languages using the language icon in the header. The browser remembers their choice. Selecting “Site default” restores the language set by the administrator. Changing the display language doesn’t affect the admin interface or translate user content.
-
-**Adding a language**
-
-1. To add Indonesian, run `bun run i18n:add id-ID`. The script copies the existing English (`en-US`) files for you to translate.
-2. Open `src/i18n/locales/id-ID/meta.json`. Review the language’s native name, its writing direction, and the language key that Komari uses.
-3. Translate the text in the JSON files, including `admin.json`. Leave keys, named parameters, and configuration tokens intact. Use [Vue I18n message syntax](https://vue-i18n.intlify.dev/guide/essentials/syntax) for the status page and plain text for admin settings.
-4. Run `bun run i18n:sync` to update the registry and theme manifest. Then run `bun run i18n:check` and `bun run build`.
-5. Test the new language in Komari Admin. Include the generated files in your pull request.
+The status page interface is fixed in Simplified Chinese. There is no language setting or header language switcher. User-entered content such as node names, groups and announcements is shown as entered and is not translated.
 
 **Theme settings**
 
@@ -425,7 +415,7 @@ Komari Admin reads the settings from [`komari-theme.json`](komari-theme.json). Y
 
 | Category                             | Examples                                                                                                                                         |
 | :----------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------- |
-| General settings and appearance      | Status page language, theme mode, refresh interval, RPC connection mode, default view, and card size                                             |
+| General settings and appearance      | Theme mode, refresh interval, RPC connection mode, default view, and card size                                                                   |
 | Dashboard layout                     | Announcements, map style, IP geolocation URLs, visitor information, glass colors, and color vision support                                       |
 | Dashboard overview cards             | 10 presets, custom keys, and display order                                                                                                       |
 | Advanced tools and privacy           | Dashboard tools, visibility of the admin link and prices, provider aliases, and a second password for exports                                    |

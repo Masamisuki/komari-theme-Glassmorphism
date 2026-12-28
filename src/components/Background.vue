@@ -60,6 +60,7 @@ const showFallbackBackground = computed(() =>
 )
 
 let imageLoader: HTMLImageElement | null = null
+let backgroundLoadTimer: number | undefined
 
 function clearImageLoader() {
   if (imageLoader) {
@@ -100,7 +101,15 @@ watch([documentVisibility, backgroundType, showMediaBackground], ([visibility, t
     void video.play().catch(() => {})
 })
 
+function clearBackgroundLoadTimer() {
+  if (backgroundLoadTimer !== undefined) {
+    window.clearTimeout(backgroundLoadTimer)
+    backgroundLoadTimer = undefined
+  }
+}
+
 function resetBackgroundState() {
+  clearBackgroundLoadTimer()
   clearImageLoader()
 
   if (videoRef.value) {
@@ -123,7 +132,6 @@ function handleVideoError() {
 }
 
 let firstBackgroundLoad = true
-let backgroundLoadTimer: number | undefined
 
 watch([showBackground, currentUrl, backgroundType], ([enabled, url, type]) => {
   if (!enabled || !url) {
@@ -135,14 +143,23 @@ watch([showBackground, currentUrl, backgroundType], ([enabled, url, type]) => {
     // 首屏先让节点数据/延迟面板走，随机壁纸（约 700KB）延后加载不抢带宽
     if (firstBackgroundLoad) {
       firstBackgroundLoad = false
-      window.clearTimeout(backgroundLoadTimer)
-      backgroundLoadTimer = window.setTimeout(loadImage, 900, url)
+      clearBackgroundLoadTimer()
+      const scheduledUrl = url
+      backgroundLoadTimer = window.setTimeout(() => {
+        backgroundLoadTimer = undefined
+        // 延后期间关背景/换壁纸/换类型时旧 timer 已清理；这里再校验一次，
+        // 避免旧图把已加载状态置上。
+        if (showBackground.value && currentUrl.value === scheduledUrl && backgroundType.value === 'image')
+          loadImage(scheduledUrl)
+      }, 900)
     }
     else {
+      clearBackgroundLoadTimer()
       loadImage(url)
     }
   }
   else if (type === 'video') {
+    clearBackgroundLoadTimer()
     clearImageLoader()
     isLoaded.value = false
     hasError.value = false

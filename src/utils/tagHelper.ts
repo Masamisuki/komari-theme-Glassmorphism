@@ -197,72 +197,6 @@ export function getExpireStatus(expiredAt: string | number | undefined): ExpireS
 }
 
 /**
- * 获取过期状态的显示颜色（Naive UI 颜色类型）
- * @param status 过期状态
- * @returns Naive UI 颜色类型
- */
-export function getExpireStatusColor(status: ExpireStatus): 'error' | 'warning' | 'success' | 'default' {
-  switch (status) {
-    case 'expired':
-    case 'critical':
-      return 'error'
-    case 'warning':
-      return 'warning'
-    case 'normal':
-    case 'long_term':
-      return 'success'
-    case 'unknown':
-    default:
-      return 'default'
-  }
-}
-
-/**
- * 获取过期状态的 HEX 颜色值
- * @param status 过期状态
- * @returns HEX 颜色值
- */
-export function getExpireStatusHexColor(status: ExpireStatus): string {
-  switch (status) {
-    case 'expired':
-    case 'critical':
-      return TAG_COLOR_HEX_MAP.tomato
-    case 'warning':
-      return TAG_COLOR_HEX_MAP.orange
-    case 'normal':
-      return TAG_COLOR_HEX_MAP.green
-    case 'long_term':
-    case 'unknown':
-    default:
-      return TAG_COLOR_HEX_MAP.gray
-  }
-}
-
-/**
- * 获取过期时间的显示文本
- * @param expiredAt 过期时间
- * @returns 显示文本
- */
-export function getExpireText(expiredAt: string | number | undefined): string {
-  const days = getDaysUntilExpired(expiredAt)
-  const status = getExpireStatus(expiredAt)
-
-  if (status === 'unknown') {
-    return '-'
-  }
-
-  if (status === 'expired') {
-    return t('common.expired')
-  }
-
-  if (status === 'long_term') {
-    return t('common.longTerm')
-  }
-
-  return t('common.days', { days })
-}
-
-/**
  * 解析带颜色的标签
  * @param tag 标签字符串，支持格式 "文本<颜色>"
  * @returns 解析后的标签对象
@@ -401,18 +335,4 @@ export function formatCurrencyValue(value: number, currency: string = '￥'): st
   const rounded = Math.round(value * 100) / 100
   const text = rounded.toFixed(2).replace(TRAILING_ZERO_REGEX, '')
   return `${currency}${text || '0'}`
-}
-
-/**
- * 检查是否有 IPv4
- */
-export function hasIPv4(ipv4: string | undefined | null): boolean {
-  return !!ipv4 && ipv4.trim() !== ''
-}
-
-/**
- * 检查是否有 IPv6
- */
-export function hasIPv6(ipv6: string | undefined | null): boolean {
-  return !!ipv6 && ipv6.trim() !== ''
 }
