@@ -102,23 +102,18 @@ test('home mini card metric icons remain accessible', async ({ page }) => {
   await expect(card.getByRole('img', { name: '内存' })).toBeVisible()
 })
 
-for (const [statusPageLanguage, critical, warning] of [
-  ['zh-CN', '剩余5天', '剩余10天'],
-  ['en-US', '5d left', '10d left'],
-]) {
-  test(`node card expiry uses red through 5 days and yellow through 10 days in ${statusPageLanguage}`, async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 720 })
-    await installKomariFixture(page, { expiryThresholds: true, hideEarth: true, themeSettingsOverrides: { statusPageLanguage } })
-    await openStablePage(page)
+test('node card expiry uses red through 5 days and yellow through 10 days', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await installKomariFixture(page, { expiryThresholds: true, hideEarth: true })
+  await openStablePage(page)
 
-    const card = (name: string) => page.getByRole('button', {
-      name: statusPageLanguage === 'zh-CN' ? `查看节点 ${name} 详情` : `View details for ${name}`,
-      exact: true,
-    })
-    await expect(card('主控-洛杉矶').getByText(critical, { exact: true }).locator('..')).toHaveClass(/text-destructive/)
-    await expect(card('香港边缘节点-超长名称布局测试').getByText(warning, { exact: true }).locator('..')).toHaveClass(/text-warning/)
+  const card = (name: string) => page.getByRole('button', {
+    name: `查看节点 ${name} 详情`,
+    exact: true,
   })
-}
+  await expect(card('主控-洛杉矶').getByText('剩余5天', { exact: true }).locator('..')).toHaveClass(/text-destructive/)
+  await expect(card('香港边缘节点-超长名称布局测试').getByText('剩余10天', { exact: true }).locator('..')).toHaveClass(/text-warning/)
+})
 
 test('free node pricing stays semantic across home and finance', async ({ page }) => {
   const freeNodeName = '主控-洛杉矶'

@@ -4,11 +4,9 @@ import { computed, defineAsyncComponent, inject, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
-import { Select } from '@/components/ui/select'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { useVisitorAudit } from '@/composables/useVisitorAudit'
-import { languageMeta, t } from '@/i18n'
-import { metadata } from '@/i18n/registry'
+import { t } from '@/i18n'
 import { useAppStore } from '@/stores/app'
 
 const router = useRouter()
@@ -21,13 +19,6 @@ const siteFavicon = ref('/favicon.ico')
 const pingSettingsOpen = ref(false)
 const ThemePingSettings = defineAsyncComponent(() => import('@/components/ThemePingSettings.vue'))
 const VisitorInfo = defineAsyncComponent(() => import('@/components/VisitorInfo.vue'))
-
-const languages = Object.values(metadata).map(({ code, nativeName }) => ({ value: code, label: nativeName, lang: code }))
-const languageOptions = computed(() => [
-  { value: 'auto', label: t('home.siteLanguage', { language: metadata[appStore.managedLanguage].nativeName }) },
-  ...languages,
-])
-const languageTitle = computed(() => t('home.switchLanguage', { language: languageMeta.value.nativeName }))
 
 const actionButtons = computed(() => {
   const themeTitleMap = {
@@ -131,18 +122,6 @@ const sitename = computed(() => appStore.publicSettings?.sitename || 'Komari Mon
       </div>
       <TooltipProvider :delay-duration="200">
         <div class="flex shrink-0 items-center gap-1 sm:gap-2">
-          <Tooltip v-if="languages.length > 1">
-            <Select v-model="appStore.languagePreference" :options="languageOptions" :aria-label="languageTitle">
-              <template #trigger>
-                <TooltipTrigger as-child>
-                  <Button variant="ghost" size="icon-sm">
-                    <Icon icon="icon-park-outline:translate" :width="18" :height="18" />
-                  </Button>
-                </TooltipTrigger>
-              </template>
-            </Select>
-            <TooltipContent>{{ languageTitle }}</TooltipContent>
-          </Tooltip>
           <Tooltip v-for="button in actionButtons" :key="button.action">
             <TooltipTrigger as-child>
               <Button

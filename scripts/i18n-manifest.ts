@@ -34,7 +34,7 @@ const hanPattern = /\p{Script=Han}/u
 // Komari titles have no setting key. Anchor each one to its first setting so
 // moving a whole section or reordering a translation file preserves its title.
 const sectionByFirstField: Record<string, string> = {
-  statusPageLanguage: 'appearance',
+  themeMode: 'appearance',
   alertEnabled: 'dashboard',
   generalCardPreset: 'overviewCards',
   homeToolsEnabled: 'privacy',
@@ -103,10 +103,6 @@ export function syncAdminManifest(path: string, check: boolean): void {
     field.default = preset.choices.find(([id]) => id === preset.fallback)?.[1]
   }
 
-  const language = configuration.data.find(item => item.key === 'statusPageLanguage')
-  if (language?.type !== 'select' || !catalogs.some(({ code }) => language.default === code))
-    throw new Error('Expected a statusPageLanguage select with a supported default in komari-theme.json')
-  language.options = catalogs.map(({ code }) => code).join(',')
   configuration.name = translate('title', catalog => catalog.title)
 
   // Modern Komari renders keyless textboxes as HTML. Older forms ignore them.

@@ -5,7 +5,7 @@ import { useStorageAsync } from '@vueuse/core'
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { themePresets } from '@/constants/themePresets'
-import { defaultLocale, isLocale, locale as lang, setStatusPageLanguage } from '@/i18n'
+import { locale as lang } from '@/i18n'
 import { getAuthSession, requirePermission, setAuthSessionFromLogin, verifyLogin } from '@/services/auth.service'
 import { parseIpGeoProviderUrls } from '@/utils/ipGeoProviders'
 import { parseNodePingBindings, parsePingTaskIds } from '@/utils/threeNetSettings'
@@ -681,16 +681,6 @@ const useAppStore = defineStore('app', () => {
   }
 
   const themeSettings = computed(() => normalizeThemeSettings(publicSettings.value?.theme_settings))
-  const managedLanguage = computed(() => {
-    const code = themeSettings.value.statusPageLanguage
-    return isLocale(code) ? code : defaultLocale
-  })
-  const storedLanguage = useStorageAsync<string>('theme:status-language:v1', 'auto', localStorage)
-  const languagePreference = computed({
-    get: () => isLocale(storedLanguage.value) ? storedLanguage.value : 'auto',
-    set: (value: string) => { storedLanguage.value = value },
-  })
-  watch(() => languagePreference.value === 'auto' ? managedLanguage.value : languagePreference.value, setStatusPageLanguage, { immediate: true, flush: 'sync' })
   const visitorAuditSupported = computed(() => typeof publicSettings.value?.visitor_audit_enabled === 'boolean')
   const visitorAuditEnabled = computed(() => publicSettings.value?.visitor_audit_enabled === true)
 
@@ -1070,8 +1060,6 @@ const useAppStore = defineStore('app', () => {
     isBeijingDaytime,
     isDark,
     resolvedThemeMode,
-    managedLanguage,
-    languagePreference,
     lang,
     nodeSelectedGroup,
     favoriteNodeIds,

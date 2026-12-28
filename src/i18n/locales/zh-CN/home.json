@@ -14,8 +14,6 @@
   "managedDark": "自动主题：后台深色",
   "light": "浅色主题",
   "dark": "深色主题",
-  "switchLanguage": "切换语言（{language}）",
-  "siteLanguage": "跟随站点（{language}）",
   "switchTheme": "{theme}（点击切换）",
   "hideTools": "收起首页工具",
   "showTools": "显示首页工具",

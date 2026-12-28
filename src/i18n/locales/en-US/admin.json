@@ -22,10 +22,6 @@
     "background": "07 · Custom background"
   },
   "fields": {
-    "statusPageLanguage": {
-      "name": "Status page language",
-      "help": "Default language for the status page and node details. Visitors can choose another language in the header. This does not change the Komari admin language."
-    },
     "themeMode": {
       "name": "Default theme mode",
       "help": "Choose beijing to switch automatically based on Beijing time, or choose light or dark for a fixed appearance."

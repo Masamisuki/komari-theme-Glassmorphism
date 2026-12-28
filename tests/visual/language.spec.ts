@@ -34,7 +34,7 @@ const englishAliases = {
   chartDashboardPreset: 'all',
 }
 
-test('managed theme settings expose bilingual labels, help and a single status page language select', () => {
+test('managed theme settings expose bilingual labels and help without a status page language select', () => {
   const bilingual = { 'zh-CN': expect.stringMatching(/\p{Script=Han}/u), 'en': expect.stringMatching(/[a-z]/i) }
   expect(name).toMatchObject(bilingual)
   expect(description).toMatchObject(bilingual)
@@ -45,10 +45,7 @@ test('managed theme settings expose bilingual labels, help and a single status p
     if (item.key)
       expect(item.help, item.key).toMatchObject(bilingual)
   }
-  const languages = configuration.data.filter(item => item.key === 'statusPageLanguage')
-  expect(languages).toHaveLength(1)
-  expect(languages[0]).toMatchObject({ type: 'select', default: 'zh-CN' })
-  expect(languages[0]?.options?.split(',').slice(0, 2)).toEqual(['zh-CN', 'en-US'])
+  expect(configuration.data.filter(item => item.key === 'statusPageLanguage')).toHaveLength(0)
   for (const [key, preset] of Object.entries(themePresets)) {
     const setting = configuration.data.find(item => item.key === key)!
     expect(setting.options).not.toMatch(/\p{Script=Han}/u)
@@ -98,7 +95,7 @@ for (const adminLanguage of ['zh-CN', 'en-US']) {
     const key = adminLanguage === 'zh-CN' ? 'zh-CN' : 'en'
     const defaults = Object.fromEntries(configuration.data.filter(item => item.type === 'select').map(item => [item.key, item.default]))
     const options = await openAdmin(page, adminLanguage, defaults)
-    await expect(page.getByText(configuration.data.find(item => item.key === 'statusPageLanguage')!.name[key]!, { exact: true })).toBeVisible()
+    await expect(page.getByText(configuration.data.find(item => item.key === 'themeMode')!.name[key]!, { exact: true })).toBeVisible()
     const text = (await page.locator('#root').textContent())!.replace(/\s+/g, ' ')
     for (const item of configuration.data) {
       if (item.type === 'textbox')
@@ -132,7 +129,7 @@ for (const adminLanguage of ['zh-CN', 'en-US']) {
   test(`${adminLanguage} admin translates stored preset buttons after review`, async ({ page }) => {
     const chinese = adminLanguage === 'zh-CN'
     const presets = { ...legacyPresets, glassColorPreset: '午夜', chartDashboardPreset: '精简' }
-    const options = await openAdmin(page, adminLanguage, { ...presets, statusPageLanguage: chinese ? 'en-US' : 'zh-CN' })
+    const options = await openAdmin(page, adminLanguage, presets)
     await expect(page.getByRole('button', { name: '完整', exact: true })).toBeVisible()
     if (officialDist)
       await page.getByRole('link', { name: chinese ? /检查旧版预设名称/ : /Review old preset labels/ }).click()
@@ -146,44 +143,13 @@ for (const adminLanguage of ['zh-CN', 'en-US']) {
     await apply.click()
     await expect(page.getByRole('status')).toContainText(chinese ? '均为最新' : 'up to date')
     const updated = ['Midnight', 'Standard', 'Basic', 'Full', 'Compact']
-    expect(options.themeSettingsOverrides).toMatchObject({ alertTitle: '完整', statusPageLanguage: chinese ? 'en-US' : 'zh-CN' })
+    expect(options.themeSettingsOverrides).toMatchObject({ alertTitle: '完整' })
     await page.getByRole('link', { name: chinese ? '返回主题设置' : 'Back to theme settings' }).click()
     for (const label of updated)
       await expect(page.getByRole('button', { name: label, exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: /^(完整|基础|午夜|标准|精简)$/ })).toHaveCount(0)
     await page.getByRole('button', { name: 'Full', exact: true }).scrollIntoViewIfNeeded()
     await page.screenshot({ path: `test-results/preset-labels-${officialDist ? 'official' : 'bundled'}-${adminLanguage}.png`, animations: 'disabled' })
-  })
-
-  test(`${adminLanguage} admin changes the public language without replacing Chinese presets`, async ({ page }) => {
-    const chinese = adminLanguage === 'zh-CN'
-    const presets = { ...legacyPresets, glassColorPreset: '午夜', chartDashboardPreset: '精简' }
-    const options = await openAdmin(page, adminLanguage, presets)
-    await expect(page.getByText(chinese ? 'Glassmorphism 主题管理' : 'Glassmorphism Theme Management', { exact: true })).toBeVisible()
-    await expect(page.getByText(chinese ? '主题设置' : 'Theme settings', { exact: true }).first()).toBeVisible()
-    await expect(page.getByText(chinese ? '状态页语言' : 'Status page language', { exact: true })).toBeVisible()
-    await expect(page.getByText(chinese ? '毛玻璃配色方案' : 'Glass color palette', { exact: true })).toBeVisible()
-    const palette = page.getByRole('button', { name: '午夜', exact: true })
-    await palette.click()
-    await expect(page.getByRole('menuitem', { name: 'Emerald', exact: true })).toBeVisible()
-    await page.keyboard.press('Escape')
-    await page.getByRole('button', { name: 'zh-CN', exact: true }).click()
-    await page.getByRole('menuitem', { name: 'en-US', exact: true }).click()
-    await expect(page.getByRole('menuitem', { name: 'en-US', exact: true })).toBeHidden()
-    await page.screenshot({ path: `test-results/language-admin-${adminLanguage}.png`, animations: 'disabled' })
-    const saved = page.waitForResponse(response => response.url().includes('/api/admin/theme/settings?theme=Glassmorphism'))
-    await page.getByRole('button', { name: chinese ? '保存' : 'Save', exact: true }).first().click()
-    await saved
-    expect(options.themeSettingsOverrides).toMatchObject({ ...presets, statusPageLanguage: 'en-US' })
-    if (officialDist)
-      await page.unroute('**/assets/*')
-    await page.goto('/')
-    await expect(page.getByRole('tab', { name: 'All nodes' })).toBeVisible()
-    await languageControl(page).click()
-    await page.getByRole('option', { name: '简体中文', exact: true }).click()
-    await expect(page.getByRole('tab', { name: '全部节点' })).toBeVisible()
-    expect(await page.evaluate(() => localStorage.getItem('language'))).toBe(adminLanguage)
-    expect(options.themeSettingsOverrides?.statusPageLanguage).toBe('en-US')
   })
 }
 
@@ -246,37 +212,20 @@ function languageControl(page: Page) {
   return page.getByRole('combobox', { name: /Change language|切换语言/ })
 }
 
-test('visitor language survives navigation and reload, then follows site changes on reset', async ({ page }) => {
-  const options: VisualFixtureOptions = { preserveStorage: true, hideEarth: true, themeSettingsOverrides: { statusPageLanguage: 'zh-CN' } }
+test('status page stays Chinese with no language switcher despite saved English', async ({ page }) => {
+  const options: VisualFixtureOptions = { preserveStorage: true, hideEarth: true, themeSettingsOverrides: { statusPageLanguage: 'en-US' } }
   await installKomariFixture(page, options)
+  await page.addInitScript(() => localStorage.setItem('theme:status-language:v1', 'en-US'))
   await page.goto('/')
-  const trigger = languageControl(page)
   await expect(page.getByRole('tab', { name: '全部节点' })).toBeVisible()
-  await trigger.press('Enter')
-  await expect(page.getByRole('option', { name: '跟随站点（简体中文）', selected: true })).toBeVisible()
-  await page.screenshot({ path: 'test-results/language-menu.png', animations: 'disabled' })
-  await page.getByRole('option', { name: 'English', exact: true }).click()
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en-US')
-  await expect(page.getByRole('tab', { name: 'All nodes' })).toBeVisible()
-  await page.getByRole('button', { name: 'View details for 主控-洛杉矶', exact: true }).click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
+  await expect(languageControl(page)).toHaveCount(0)
+  await page.getByRole('button', { name: '查看节点 主控-洛杉矶 详情', exact: true }).click()
   await expect(page.getByText('硬件信息', { exact: true })).toBeVisible()
+  await expect(languageControl(page)).toHaveCount(0)
   await page.reload()
   await expect(page.getByText('硬件信息', { exact: true })).toBeVisible()
-  await page.getByRole('tab', { name: '负载', exact: true }).click()
-  const ranges = page.locator('[data-load-chart-range]')
-  await ranges.getByRole('tab', { name: '4 小时', exact: true }).click()
-  await trigger.click()
-  await page.getByRole('option', { name: 'Site default (简体中文)' }).click()
-  await expect(page.getByText('硬件信息', { exact: true })).toBeVisible()
-  await expect(ranges.getByRole('tab', { name: '4 小时', selected: true, exact: true })).toBeVisible()
-  options.themeSettingsOverrides = { statusPageLanguage: 'en-US' }
-  await page.reload()
-  await expect(page.getByText('硬件信息', { exact: true })).toBeVisible()
-  await trigger.click()
-  await page.getByRole('option', { name: '简体中文', exact: true }).click()
-  await expect(page.getByText('硬件信息', { exact: true })).toBeVisible()
-  await page.goBack()
-  await expect(page.getByRole('tab', { name: '全部节点' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
 })
 
 for (const statusPageLanguage of [undefined, 'invalid', 'zh-CN']) {
@@ -291,100 +240,23 @@ for (const statusPageLanguage of [undefined, 'invalid', 'zh-CN']) {
     await page.goto('/')
     await expect(page.getByRole('tab', { name: '全部节点' })).toBeVisible()
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
-    await expect(languageControl(page)).toBeVisible()
+    await expect(languageControl(page)).toHaveCount(0)
     await page.getByRole('button', { name: '查看节点 主控-洛杉矶 详情', exact: true }).click()
     await expect(page.getByText('硬件信息', { exact: true })).toBeVisible()
-    await expect(languageControl(page)).toBeVisible()
+    await expect(languageControl(page)).toHaveCount(0)
   })
 }
 
-test('admin-selected English overrides saved Chinese through navigation and reload', async ({ page }) => {
-  const options: VisualFixtureOptions = {
-    preserveStorage: true,
-    freePriceNode: true,
-    hideEarth: true,
-    themeSettingsOverrides: { statusPageLanguage: 'en-US', dataUpdateInterval: 1 },
-  }
-  await installKomariFixture(page, options)
-  await page.addInitScript(() => {
-    localStorage.setItem('theme:language', 'zh-CN')
-    localStorage.setItem('theme:status-language:v1', 'invalid')
-  })
-  await page.goto('/')
-  const html = page.locator('html')
-  await page.getByRole('tab', { name: '生产' }).click()
-  await expect(languageControl(page)).toBeVisible()
-  await expect(html).toHaveAttribute('lang', 'en-US')
-  await expect(page.getByRole('tab', { name: '生产', selected: true })).toBeVisible()
-  await expect(page.getByRole('tab', { name: 'All nodes' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Admin panel' })).toHaveAttribute('href', '/admin')
-  await expect(page.getByRole('button', { name: 'Ping tasks by server' })).toHaveCount(0)
-  const card = page.getByRole('button', { name: 'View details for 主控-洛杉矶', exact: true })
-  await expect(card.getByText('Free', { exact: true })).toBeVisible()
-  await expect(card.getByText('8.0%', { exact: true })).toBeVisible()
-  options.liveCpu = 47
-  await expect(card.getByText('47.0%', { exact: true })).toBeVisible()
-  await page.screenshot({ path: 'test-results/language-home.png' })
-  await card.click()
-  await expect(page.getByText('硬件信息', { exact: true })).toBeVisible()
-  await expect(languageControl(page)).toBeVisible()
-  await page.reload()
-  await expect(page.getByText('硬件信息', { exact: true })).toBeVisible()
-  await expect(html).toHaveAttribute('lang', 'en-US')
-  await page.getByRole('tab', { name: '负载', exact: true }).click()
-  const ranges = page.locator('[data-load-chart-range]')
-  await ranges.getByRole('tab', { name: '4 小时', exact: true }).click()
-  await page.screenshot({ path: 'test-results/language-detail.png', animations: 'disabled' })
-  await expect(ranges.getByRole('tab', { name: '4 小时', selected: true })).toBeVisible()
-  await page.goBack()
-  await expect(page.getByRole('tab', { name: 'All nodes' })).toBeVisible()
-  await expect(html).toHaveAttribute('lang', 'en-US')
-})
-
-test('English controls fit a narrow dashboard and preserve server and task names', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 })
+test('private prices and the admin link stay hidden for visitors', async ({ page }) => {
   await installKomariFixture(page, {
     hideEarth: true,
-    loggedIn: true,
-    threeNetPing: true,
-    pingTaskOrdering: true,
-    dark: true,
-    themeSettingsOverrides: { statusPageLanguage: 'en-US' },
+    themeSettingsOverrides: { hidePriceWhenLoggedOut: true, hideAdminEntryWhenLoggedOut: true },
   })
   await page.goto('/')
-  await page.getByRole('button', { name: 'List view' }).click()
-  await expect(languageControl(page)).toBeVisible()
-  await expect(page.getByText('主控-洛杉矶', { exact: true }).first()).toBeVisible()
-  await expect(page.getByRole('tab', { name: 'All nodes' })).toBeVisible()
-  await expect(page.locator('html')).toHaveJSProperty('scrollWidth', 375)
-  for (const key of ['memory', 'disk']) {
-    const card = page.locator(`[data-general-card-key="${key}"]`)
-    await expect(card).toBeVisible()
-    await expect.poll(() => card.locator('.general-metric-value, .general-metric-unit').evaluateAll(spans => spans.length > 0 && spans.every(span => span.scrollWidth <= span.clientWidth + 1))).toBe(true)
-  }
-  await page.screenshot({ path: 'test-results/language-mobile.png', animations: 'disabled' })
-  await languageControl(page).click()
-  await expect(page.getByRole('option', { name: 'Site default (English)', selected: true })).toBeInViewport({ ratio: 1 })
-  await page.screenshot({ path: 'test-results/language-menu-mobile.png', animations: 'disabled' })
-  await page.keyboard.press('Escape')
-  await expect(languageControl(page)).toBeFocused()
-  await page.getByRole('button', { name: 'Ping tasks by server' }).click()
-  const dialog = page.getByRole('dialog')
-  await expect(dialog.getByRole('checkbox', { name: '浙江电信' })).toBeVisible()
-  await expect(dialog.getByRole('button', { name: 'Close', exact: true })).toBeVisible()
-  await page.screenshot({ path: 'test-results/language-settings.png', animations: 'disabled' })
-})
-
-test('admin-selected English keeps private prices and the admin link hidden for visitors', async ({ page }) => {
-  await installKomariFixture(page, {
-    hideEarth: true,
-    themeSettingsOverrides: { statusPageLanguage: 'en-US', hidePriceWhenLoggedOut: true, hideAdminEntryWhenLoggedOut: true },
-  })
-  await page.goto('/')
-  const card = page.getByRole('button', { name: 'View details for 主控-洛杉矶', exact: true })
+  const card = page.getByRole('button', { name: '查看节点 主控-洛杉矶 详情', exact: true })
   await expect(card).toBeVisible()
   await expect(card).not.toContainText('USD9.9')
-  await expect(page.getByRole('link', { name: 'Admin panel' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: '后台管理' })).toHaveCount(0)
   await card.click()
   await expect(page.getByText('硬件信息', { exact: true })).toBeVisible()
   await expect(page.locator('main')).not.toContainText('USD9.9')

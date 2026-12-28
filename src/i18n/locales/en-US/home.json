@@ -14,8 +14,6 @@
   "managedDark": "Automatic theme (dark site setting)",
   "light": "Light theme",
   "dark": "Dark theme",
-  "switchLanguage": "Change language ({language})",
-  "siteLanguage": "Site default ({language})",
   "switchTheme": "{theme} (click to switch)",
   "hideTools": "Hide dashboard tools",
   "showTools": "Show dashboard tools",

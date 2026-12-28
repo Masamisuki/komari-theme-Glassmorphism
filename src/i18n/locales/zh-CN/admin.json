@@ -22,10 +22,6 @@
     "background": "07 · 自定义背景"
   },
   "fields": {
-    "statusPageLanguage": {
-      "name": "状态页语言",
-      "help": "状态页和节点详情页的默认语言。访客可在页头切换语言，不影响 Komari 后台语言。"
-    },
     "themeMode": {
       "name": "默认主题模式",
       "help": "beijing=北京时间自动； light=亮色； dark=暗色。"
