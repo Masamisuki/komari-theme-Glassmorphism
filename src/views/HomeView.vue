@@ -49,7 +49,6 @@ defineOptions({ name: 'HomeView' })
 const AuditLogPanel = defineAsyncComponent(() => import('@/components/AuditLogPanel.vue'))
 const HealthSummaryPanel = defineAsyncComponent(() => import('@/components/HealthSummaryPanel.vue'))
 const NodeCard = defineAsyncComponent(() => import('@/components/NodeCard.vue'))
-const NodeCardGlass = defineAsyncComponent(() => import('@/components/NodeCardGlass.vue'))
 const NodeGeneralCards = defineAsyncComponent(() => import('@/components/NodeGeneralCards.vue'))
 const NodeList = defineAsyncComponent(() => import('@/components/NodeList.vue'))
 const NodeComparePanel = defineAsyncComponent(() => import('@/components/NodeComparePanel.vue'))
@@ -258,10 +257,6 @@ const enableNodeCardTransition = computed(() => !appStore.disablePageAnimation &
 const reduceDenseNodeEffects = computed(() => appStore.nodeViewMode === 'card' && nodeList.value.length > denseNodePingAnimationThreshold)
 const deferNodeCards = computed(() => appStore.nodeViewMode === 'card' && nodeList.value.length > UI_CONFIG.virtualList.nodeThreshold)
 const deferredNodeCardHeight = computed(() => {
-  if (appStore.nodeCardStyle === 'glassops') {
-    const taskCount = Math.max(appStore.threeNetPingTaskIds.length, ...Object.values(appStore.threeNetPingNodeTaskBindings).map(ids => ids.length), 0)
-    return 430 + Math.max(0, taskCount - 3) * 34
-  }
   const sparkline = appStore.threeNetPingSparkline
   const size = appStore.nodeCardSize
   const base = sparkline
@@ -655,8 +650,7 @@ const nodeCardGridClass = computed(() => {
                   :idle-delay="800 + index * 70"
                   :min-height="deferredNodeCardHeight"
                 >
-                  <component
-                    :is="appStore.nodeCardStyle === 'glassops' ? NodeCardGlass : NodeCard"
+                  <NodeCard
                     :node="node"
                     :reduce-motion="reduceDenseNodeEffects"
                     :ping-enabled="isViewActive"

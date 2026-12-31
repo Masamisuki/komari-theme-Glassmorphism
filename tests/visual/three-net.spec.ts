@@ -38,21 +38,6 @@ test('default cards keep the original Ping panels', async ({ page }) => {
   expect(taskRequests).toBe(0)
 })
 
-test('glassops card style renders the GlassOps card with TCPing list', async ({ page }) => {
-  await installKomariFixture(page, {
-    hideEarth: true,
-    pingTaskOrdering: true,
-    threeNetPing: true,
-    themeSettingsOverrides: { nodeCardStyle: 'glassops' },
-  })
-  await page.goto('/')
-  await expect(page.locator('[data-node-card-style="glassops"]')).toHaveCount(12)
-  await expect(page.locator('[data-three-net-task]')).toHaveCount(36)
-  await expect(page.getByText('累计流量').first()).toBeVisible()
-  await expect(page.getByText('续费信息').first()).toBeVisible()
-  await expect(page.getByText('TCPing').first()).toBeVisible()
-})
-
 test('history refresh pauses in background and resumes once per node', async ({ page }) => {
   await page.clock.install()
   const entities: string[] = []

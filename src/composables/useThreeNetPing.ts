@@ -11,12 +11,12 @@ import { shortenPingTaskName } from '@/utils/threeNetSettings'
 
 // Adapted from towersip: explicit IDs, per-node bindings, and separate history
 // computations from status metadata so polling does not rebuild SVG paths.
-export function useThreeNetPing(node: MaybeRefOrGetter<NodeData>, stats: ReturnType<typeof useNodePingStats>, enabled: MaybeRefOrGetter<boolean>, forceEnabled?: MaybeRefOrGetter<boolean>) {
+export function useThreeNetPing(node: MaybeRefOrGetter<NodeData>, stats: ReturnType<typeof useNodePingStats>, enabled: MaybeRefOrGetter<boolean>) {
   const app = useAppStore()
   const tasks = shallowRef<PingTaskInfo[]>([])
   let release: (() => void) | undefined
   let generation = 0
-  watch(() => (app.threeNetPingEnabled || toValue(forceEnabled ?? false)) && toValue(enabled), async (enabled) => {
+  watch(() => app.threeNetPingEnabled && toValue(enabled), async (enabled) => {
     const current = ++generation
     release?.()
     release = undefined
@@ -40,7 +40,7 @@ export function useThreeNetPing(node: MaybeRefOrGetter<NodeData>, stats: ReturnT
     release?.()
   })
   const taskIds = computed(() => {
-    if (!app.threeNetPingEnabled && !toValue(forceEnabled ?? false))
+    if (!app.threeNetPingEnabled)
       return []
     const uuid = toValue(node).uuid
     const configured = app.threeNetPingNodeTaskBindings[uuid]

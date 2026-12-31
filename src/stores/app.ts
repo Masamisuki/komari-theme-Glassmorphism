@@ -70,7 +70,6 @@ type ChartDashboardPreset = 'all' | 'compact' | 'resource' | 'network' | 'gpu' |
 
 type NodeViewMode = 'card' | 'list'
 type NodeCardSize = 'mini' | 'compact' | 'comfortable' | 'large'
-type NodeCardStyle = 'glassmorphism' | 'glassops'
 type RpcTransportMode = 'websocket' | 'http'
 type EarthRenderer = 'realistic' | 'cobe' | 'tiled'
 type GlassColorPreset = 'emerald' | 'soft' | 'contrast' | 'midnight' | 'custom'
@@ -739,10 +738,6 @@ const useAppStore = defineStore('app', () => {
     return 'compact'
   })
 
-  const nodeCardStyle = computed<NodeCardStyle>(() => {
-    return themeSettings.value.nodeCardStyle === 'glassops' ? 'glassops' : 'glassmorphism'
-  })
-
   // 当前实际使用的视图模式
   const nodeViewMode = computed<NodeViewMode>({
     get: () => {
@@ -1097,7 +1092,6 @@ const useAppStore = defineStore('app', () => {
     nodeViewMode,
     defaultViewMode,
     nodeCardSize,
-    nodeCardStyle,
     rpcTransportMode,
     byteDecimals,
     alertEnabled,

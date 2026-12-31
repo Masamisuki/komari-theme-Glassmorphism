@@ -912,3 +912,7 @@
 ## 2026-12-26 v3.6.24 IP geo parallel race
 
 - ipGeoHelper: configured providers now race in parallel (first valid geo wins, losers aborted, aborted attempts don't count as failures/backoff); previously sequential 5s timeouts made globe/ping panels slow when the first provider was rate-limited for the visitor's exit IP. Configured provider list/custom template semantics unchanged.
+
+## 2026-12-31 v3.6.31 revert GlassOps card style
+
+- User rejected v3.6.30 Glass card style; reverted to v3.6.29 behavior: nodeCardStyle setting and Glass card removed (NodeCardGlass/NodeMetricLabel emptied to placeholders, push tooling cannot delete files). Version bumped to 3.6.31 so admin update picks it up.
