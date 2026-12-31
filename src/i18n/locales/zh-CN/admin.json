@@ -42,6 +42,10 @@
       "name": "节点卡片尺寸",
       "help": "mini 最紧凑，compact 为默认尺寸，comfortable 增加间距，large 最宽松。"
     },
+    "nodeCardStyle": {
+      "name": "节点卡片样式",
+      "help": "glassmorphism=本主题默认卡片；glassops=GlassOps 样式卡片（大国旗、四行指标、TCPing 列表、累计流量与续费信息）。"
+    },
     "alertEnabled": {
       "name": "启用公告",
       "help": "在首页显示自定义公告"

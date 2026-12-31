@@ -42,6 +42,10 @@
       "name": "Node card size",
       "help": "Choose mini to fit more nodes on screen, compact for the default layout, comfortable for extra spacing or large for the most space."
     },
+    "nodeCardStyle": {
+      "name": "Node card style",
+      "help": "Choose glassmorphism for the default card or glassops for the GlassOps-style card with a large flag, four metric rows, a TCPing list, and traffic and renewal summaries."
+    },
     "alertEnabled": {
       "name": "Show announcement",
       "help": "Display a custom announcement on the dashboard."

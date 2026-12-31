@@ -8,7 +8,7 @@
     "zh-CN": "为 Komari 提供毛玻璃风格的监控面板，支持节点卡片、地图和性能图表。",
     "en": "A glass-style monitoring dashboard for Komari with node cards, maps and performance charts."
   },
-  "version": "3.6.29",
+  "version": "3.6.30",
   "author": "Masamisuki (based on sanrokamlan)",
   "url": "https://github.com/Masamisuki/komari-theme-Glassmorphism",
   "preview": "preview.png",
@@ -27,6 +27,7 @@
       { "key": "rpcTransportMode", "name": { "zh-CN": "RPC 连接模式", "en": "RPC connection mode" }, "type": "select", "default": "http", "options": "http,websocket", "help": { "zh-CN": "HTTP 兼容性更好；反代支持时可改 websocket。", "en": "Use http for broader compatibility. Choose websocket if your reverse proxy supports WebSocket connections." } },
       { "key": "defaultViewMode", "name": { "zh-CN": "默认视图模式", "en": "Default node view" }, "type": "select", "default": "card", "options": "card,list", "help": { "zh-CN": "card 为卡片视图，list 为列表视图。", "en": "Choose card to show nodes as cards or list to show them in rows." } },
       { "key": "nodeCardSize", "name": { "zh-CN": "节点卡片尺寸", "en": "Node card size" }, "type": "select", "default": "compact", "options": "mini,compact,comfortable,large", "help": { "zh-CN": "mini 最紧凑，compact 为默认尺寸，comfortable 增加间距，large 最宽松。", "en": "Choose mini to fit more nodes on screen, compact for the default layout, comfortable for extra spacing or large for the most space." } },
+      { "key": "nodeCardStyle", "name": { "zh-CN": "节点卡片样式", "en": "Node card style" }, "type": "select", "default": "glassmorphism", "options": "glassmorphism,glassops", "help": { "zh-CN": "glassmorphism=本主题默认卡片；glassops=GlassOps 样式卡片（大国旗、四行指标、TCPing 列表、累计流量与续费信息）。", "en": "Choose glassmorphism for the default card or glassops for the GlassOps-style card with a large flag, four metric rows, a TCPing list, and traffic and renewal summaries." } },
 
       { "name": { "zh-CN": "02 · 首页布局", "en": "02 · Dashboard layout" }, "type": "title" },
       { "key": "alertEnabled", "name": { "zh-CN": "启用公告", "en": "Show announcement" }, "type": "switch", "default": false, "help": { "zh-CN": "在首页显示自定义公告", "en": "Display a custom announcement on the dashboard." } },
