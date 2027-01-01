@@ -2,7 +2,7 @@
   "swapUsage": "Swap used: {used} / {total}",
   "swapUsed": "Swap used: {used}",
   "updated": "Updated: {time}",
-  "daysOnline": "{days} day online | {days} days online",
+  "daysOnline": "Online {days}d {hours}h",
   "daysLeftShort": "{days}d left",
   "daysLeft": "{days} day left | {days} days left",
   "viewDetails": "View details for {name}",

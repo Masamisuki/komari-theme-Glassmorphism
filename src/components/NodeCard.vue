@@ -12,7 +12,7 @@ import { useNodeDisplayCountry } from '@/composables/useNodeGeoLookup'
 import { useNodePingDisplay } from '@/composables/useNodePingDisplay'
 import { t } from '@/i18n'
 import { useAppStore } from '@/stores/app'
-import { formatBytesPerSecondWithConfig, formatBytesWithConfig, formatDateTime, getStatus, getUptimeDays } from '@/utils/helper'
+import { formatBytesPerSecondWithConfig, formatBytesWithConfig, formatDateTime, getStatus, getUptimeDaysHours } from '@/utils/helper'
 import { getDiskPercentage, getMemoryPercentage, getTrafficUsed, getTrafficUsedPercentage, hasTrafficLimit } from '@/utils/nodeMetricsHelper'
 import { getOSImage, getOSName } from '@/utils/osImageHelper'
 import { getRegionCode, getRegionDisplayName } from '@/utils/regionHelper'
@@ -134,8 +134,8 @@ const trafficPercentageClass = computed(() => {
 const showPrice = computed(() => appStore.privateFeaturesAllowed || !appStore.hidePriceWhenLoggedOut)
 
 const uptimeDaysText = computed(() => {
-  const days = getUptimeDays(props.node.uptime)
-  return t('nodes.daysOnline', { days })
+  const { days, hours } = getUptimeDaysHours(props.node.uptime)
+  return t('nodes.daysOnline', { days, hours })
 })
 
 const priceText = computed(() => {

@@ -175,11 +175,14 @@ export function formatBytesPerSecondWithConfig(bytes: number, config?: ByteDecim
   return `${formatBytesWithConfig(bytes, config)}/s`
 }
 
-export function getUptimeDays(seconds: number | null | undefined): number {
+export function getUptimeDaysHours(seconds: number | null | undefined): { days: number, hours: number } {
   const normalizedSeconds = Number(seconds)
   if (!Number.isFinite(normalizedSeconds) || normalizedSeconds <= 0)
-    return 0
-  return Math.floor(normalizedSeconds / SECONDS_PER_DAY)
+    return { days: 0, hours: 0 }
+  return {
+    days: Math.floor(normalizedSeconds / SECONDS_PER_DAY),
+    hours: Math.floor((normalizedSeconds % SECONDS_PER_DAY) / 3600),
+  }
 }
 
 /**

@@ -2,7 +2,7 @@
   "swapUsage": "Swap 已用 {used} / 总计 {total}",
   "swapUsed": "Swap 已用 {used}",
   "updated": "更新时间：{time}",
-  "daysOnline": "在线 {days} 天",
+  "daysOnline": "在线 {days} 天 {hours} 小时",
   "daysLeftShort": "剩余{days}天",
   "daysLeft": "剩余 {days} 天",
   "viewDetails": "查看节点 {name} 详情",

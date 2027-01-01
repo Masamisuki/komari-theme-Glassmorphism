@@ -921,3 +921,7 @@
 
 - Aliyun provider icon was `simple-icons:alibabacloud` (monochrome, rendered white in dark mode); replaced with the orange (#FF6A00) Alibaba Cloud SVG already in `public/images/logo/alibabacloud-color.svg`, embedded as data URI like other custom provider icons.
 - Added Nuyek to PROVIDER_DB (keyword `nuyek`) with official favicon from nuyek.com/images/favicon.png embedded as data URI; node names like Nuyek-LAX now show the icon on card/list/detail, `provider:nuyek` manual tag also works.
+
+## 2027-01-02 v3.6.33 card uptime days + hours
+
+- Homepage node card pill changed from 「在线 X 天」 to 「在线 X 天 Y 小时」 (GlassOps card shows 天/时; user asked to keep the 在线 prefix and add hours). `getUptimeDays` replaced by `getUptimeDaysHours` in helper.ts; zh/en `nodes.daysOnline` updated with {hours}.
