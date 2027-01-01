@@ -916,3 +916,8 @@
 ## 2026-12-31 v3.6.31 revert GlassOps card style
 
 - User rejected v3.6.30 Glass card style; reverted to v3.6.29 behavior: nodeCardStyle setting and Glass card removed (NodeCardGlass/NodeMetricLabel emptied to placeholders, push tooling cannot delete files). Version bumped to 3.6.31 so admin update picks it up.
+
+## 2027-01-02 v3.6.32 Aliyun icon color + Nuyek provider icon
+
+- Aliyun provider icon was `simple-icons:alibabacloud` (monochrome, rendered white in dark mode); replaced with the orange (#FF6A00) Alibaba Cloud SVG already in `public/images/logo/alibabacloud-color.svg`, embedded as data URI like other custom provider icons.
+- Added Nuyek to PROVIDER_DB (keyword `nuyek`) with official favicon from nuyek.com/images/favicon.png embedded as data URI; node names like Nuyek-LAX now show the icon on card/list/detail, `provider:nuyek` manual tag also works.
