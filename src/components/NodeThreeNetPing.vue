@@ -73,9 +73,9 @@ const panelRows = computed(() => rows.value
 const panelClass = computed(() => {
   const spacing: Record<typeof app.nodeCardSize, string> = {
     mini: 'gap-1.5 p-1.5 text-[10px]',
-    compact: 'gap-2 p-2 text-[11px]',
-    comfortable: 'gap-2 p-2.5 text-[11px]',
-    large: 'gap-2.5 p-2.5 text-xs',
+    compact: 'gap-2 p-2 text-[10px]',
+    comfortable: 'gap-2 p-2.5 text-[10px]',
+    large: 'gap-2.5 p-2.5 text-[10px]',
   }
   return spacing[app.nodeCardSize]
 })
