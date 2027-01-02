@@ -161,7 +161,7 @@ function inspectKeyboard(event: KeyboardEvent, id: number | string, count: numbe
         <span class="flex items-center gap-1.5">
           <select
             v-model.number="app.homePingHours"
-            class="h-5 cursor-pointer rounded-md border border-white/10 bg-background/30 px-1 text-[10px] font-semibold text-foreground outline-none transition-colors hover:bg-background/55"
+            class="h-5 cursor-pointer rounded-md border border-slate-500/15 bg-slate-500/10 px-1 text-[10px] font-semibold text-foreground outline-none transition-colors hover:bg-slate-500/15"
             aria-label="首页延迟时间范围"
             title="选择首页延迟历史时间范围"
             @click.stop
