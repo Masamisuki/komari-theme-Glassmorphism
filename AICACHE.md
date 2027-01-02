@@ -925,3 +925,8 @@
 ## 2027-01-02 v3.6.33 card uptime days + hours
 
 - Homepage node card pill changed from 「在线 X 天」 to 「在线 X 天 Y 小时」 (GlassOps card shows 天/时; user asked to keep the 在线 prefix and add hours). `getUptimeDays` replaced by `getUptimeDaysHours` in helper.ts; zh/en `nodes.daysOnline` updated with {hours}.
+
+## 2027-01-02 v3.6.34 uptime 时 + full carrier task names
+
+- Online pill now 「在线 X 天 Y 时」 (was 小时).
+- Homepage ping panel carrier task labels keep the full configured name: 广西电信 stays 广西电信 (was 电信), 广西电信 IPv6 becomes 广西电信 V6 (was 电信v6). User naming convention: IPv4 tasks have no suffix, IPv6 tasks carry an IPv6 suffix. Non-carrier labels unchanged; shortenPingTaskName tests updated/extended.

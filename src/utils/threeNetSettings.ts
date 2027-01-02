@@ -1,16 +1,10 @@
-import { languageMeta, t } from '../i18n'
+import { languageMeta } from '../i18n'
 
 const ID_SEPARATOR = /[\s,，;；]+/u
 const UUID_PATTERN = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i
-const CARRIERS = [
-  { test: /电信|telecom|\bct\b/i, label: () => t('ping.telecom') },
-  { test: /联通|unicom|\bcu\b/i, label: () => t('ping.unicom') },
-  { test: /移动|mobile|cmcc|\bcm\b/i, label: () => t('ping.mobile') },
-  { test: /教育|cernet/i, label: () => t('ping.cernet') },
-]
+const CARRIER_PATTERN = /电信|telecom|\bct\b|联通|unicom|\bcu\b|移动|mobile|cmcc|\bcm\b|教育|cernet/i
 const IP_VERSION = /(?:ipv|v)([46])\b/i
 const TASK_SEPARATOR = /[-_/|：:\s]+/
-const REGION_SUFFIX = /[省市]$/
 
 export function parsePingTaskIds(value: unknown): number[] {
   if (typeof value === 'string' && value.trim().startsWith('[')) {
@@ -23,24 +17,22 @@ export function parsePingTaskIds(value: unknown): number[] {
   return [...new Set(values.filter(item => typeof item === 'number' || (typeof item === 'string' && item.trim())).map(Number).filter(id => Number.isSafeInteger(id) && id > 0))]
 }
 
-// Ported from towersip: preserve region / carrier and IP version in short labels.
+// Carrier tasks keep their full configured name (e.g. 广西电信);
+// an IPv6/IPv4 marker in the name is shortened to a V6/V4 suffix
+// (广西电信 IPv6 -> 广西电信 V6). Other tasks keep the short label.
 export function shortenPingTaskName(name: string, fallback: string): string {
   const trimmed = name.trim()
   if (!trimmed)
     return fallback
   const version = trimmed.match(IP_VERSION)
   const space = languageMeta.value.wordSeparator
-  const suffix = version ? `${space}v${version[1]}` : ''
+  const suffix = version ? ` V${version[1]}` : ''
   const normalized = trimmed.replace(IP_VERSION, '').trim()
   const parts = normalized.split(TASK_SEPARATOR).filter(Boolean)
-  const carrier = CARRIERS.find(item => item.test.test(parts.at(-1) ?? ''))?.label()
-  if (parts.length >= 2 && carrier) {
-    const region = parts.slice(0, -1).join(space).replace(REGION_SUFFIX, '').trim()
-    return `${region}${region && space}${carrier}${suffix}`
+  if (CARRIER_PATTERN.test(normalized)) {
+    const fullName = parts.join(space)
+    return `${fullName || fallback}${suffix}`
   }
-  const isp = CARRIERS.find(item => item.test.test(normalized))?.label()
-  if (isp)
-    return `${isp}${suffix}`
   const tail = parts.at(-1)
   const label = tail && tail.length <= 12 ? tail : normalized.length > 12 ? `${normalized.slice(0, 12)}…` : normalized
   return `${label || fallback}${suffix}`
