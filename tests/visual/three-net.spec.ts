@@ -220,7 +220,7 @@ test('non-sparkline three-net uses compact latency/loss panels and quick control
   await expect(first.getByText('丢包', { exact: true })).toBeVisible()
   await expect(first.getByText('TCPing', { exact: true })).toBeVisible()
   await expect(first.getByText('三网', { exact: true })).toHaveCount(0)
-  for (const carrier of ['联通', '电信', '移动'])
+  for (const carrier of ['浙江联通', '浙江电信', '浙江移动'])
     await expect(first.getByText(carrier, { exact: true })).toHaveCount(2)
   const taskRows = first.locator('[data-three-net-task]')
   await expect(taskRows).toHaveCount(3)
