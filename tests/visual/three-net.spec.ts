@@ -204,7 +204,7 @@ for (const mobile of [false, true]) {
   })
 }
 
-test('non-sparkline three-net uses compact latency/loss panels and quick controls stay compact', async ({ page }) => {
+test('non-sparkline three-net uses merged latency/loss rows and quick controls stay compact', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 844 })
   await installKomariFixture(page, {
     hideEarth: true,
@@ -216,12 +216,12 @@ test('non-sparkline three-net uses compact latency/loss panels and quick control
   await page.goto('/')
 
   const first = page.locator('[data-three-net-ping]').first()
-  await expect(first.getByText('延迟', { exact: true })).toBeVisible()
-  await expect(first.getByText('丢包', { exact: true })).toBeVisible()
+  await expect(first.getByText('延迟', { exact: true })).toHaveCount(0)
+  await expect(first.getByText('丢包', { exact: true })).toHaveCount(0)
   await expect(first.getByText('TCPing', { exact: true })).toBeVisible()
   await expect(first.getByText('三网', { exact: true })).toHaveCount(0)
   for (const carrier of ['浙江联通', '浙江电信', '浙江移动'])
-    await expect(first.getByText(carrier, { exact: true })).toHaveCount(2)
+    await expect(first.getByText(carrier, { exact: true })).toHaveCount(1)
   const taskRows = first.locator('[data-three-net-task]')
   await expect(taskRows).toHaveCount(3)
   // Rows follow the configured task order (20,10,30), not carrier rank.

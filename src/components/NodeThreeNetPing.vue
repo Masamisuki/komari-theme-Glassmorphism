@@ -51,9 +51,8 @@ const rows = computed(() => {
     return { ...item, dotClass: latencyBar, latencyToneClass: TEXT_TONES[latencyBar] ?? 'text-muted-foreground', lossToneClass: TEXT_TONES[lossBar] ?? 'text-muted-foreground' }
   })
 })
-// Two-panel layout ported from the three-network fork
-// (vlongx/komari-theme-Glassmorphism-three-network): latency on the left,
-// loss on the right, one compact row per carrier in each panel.
+// Merged-row layout: one row per task, name + latency + loss on the
+// first line, latency bars (left) and loss bars (right) below.
 const CARRIERS = [
   { rank: 0, pattern: /联通|unicom/i, labelKey: 'ping.unicom', dotClass: 'bg-rose-500' },
   { rank: 1, pattern: /电信|telecom/i, labelKey: 'ping.telecom', dotClass: 'bg-blue-500' },
@@ -71,28 +70,14 @@ const panelRows = computed(() => rows.value
       carrierDotClass: carrier?.dotClass ?? item.dotClass,
     }
   }))
-const panelStyle = computed(() => {
-  const count = Math.max(1, panelRows.value.length)
-  // Panel height grows with the number of selected ping tasks (unlimited):
-  // base covers header + padding, each extra row adds one row height.
-  const metrics: Record<typeof app.nodeCardSize, { base: number, row: number }> = {
-    mini: { base: 38, row: 18 },
-    compact: { base: 40, row: 24 },
-    comfortable: { base: 42, row: 26 },
-    large: { base: 44, row: 28 },
-  }
-  const { base, row } = metrics[app.nodeCardSize]
-  return { height: `${base + row * count}px` }
-})
 const panelClass = computed(() => {
   const spacing: Record<typeof app.nodeCardSize, string> = {
-    mini: 'gap-1 p-1',
-    compact: 'gap-1.5 p-1.5',
-    comfortable: 'gap-1.5 p-2',
-    large: 'gap-2 p-2',
+    mini: 'gap-1.5 p-1.5 text-[10px]',
+    compact: 'gap-2 p-2 text-[11px]',
+    comfortable: 'gap-2 p-2.5 text-[11px]',
+    large: 'gap-2.5 p-2.5 text-xs',
   }
-  const size = app.nodeCardSize
-  return spacing[size]
+  return spacing[app.nodeCardSize]
 })
 const { inspect, onPointerDown, onPointerMove, onPointerUp, onPointerLeave, clear } = useSparklinePeriodInspect()
 const inspected = computed(() => {
@@ -189,40 +174,43 @@ function inspectKeyboard(event: KeyboardEvent, id: number | string, count: numbe
           <span class="text-[11px] leading-none text-muted-foreground">· {{ panelRows.length }} 条</span>
         </span>
       </div>
-      <div class="grid grid-cols-2 gap-1.5">
-        <button
-          v-for="metric in (['latency', 'loss'] as const)" :key="metric" type="button"
-          class="group/panel relative flex min-w-0 flex-col rounded-lg bg-slate-500/5 text-left"
-          :class="[panelClass, !props.node.online && 'blur-xs']" :style="panelStyle"
-          :title="metric === 'latency' ? t('ping.hourlyLatency') : t('ping.hourlyLoss')"
-          :aria-label="metric === 'latency' ? t('ping.hourlyLatency') : t('ping.hourlyLoss')"
-          @click="emit('open')"
+      <button
+        type="button"
+        class="group/panel relative flex w-full min-w-0 flex-col rounded-lg bg-slate-500/5 text-left"
+        :class="[panelClass, !props.node.online && 'blur-xs']"
+        :title="t('ping.hourlyLatency')"
+        :aria-label="t('ping.hourlyLatency')"
+        @click="emit('open')"
+      >
+        <span
+          v-for="item in panelRows" :key="item.id"
+          :data-three-net-task="item.id !== 'summary' ? item.id : undefined"
+          class="flex min-w-0 flex-col gap-1"
         >
-          <span class="flex w-full items-center justify-between text-[11px] leading-none">
-            <span class="text-muted-foreground">{{ metric === 'latency' ? t('common.latency') : t('common.loss') }}</span>
+          <span class="grid w-full grid-cols-2 gap-3 leading-none">
+            <span class="flex min-w-0 items-center gap-2">
+              <span class="flex min-w-0 flex-1 items-center gap-1.5 text-muted-foreground">
+                <span class="size-1.5 shrink-0 rounded-full" :class="item.carrierDotClass" />
+                <span class="truncate">{{ item.carrierLabel }}</span>
+              </span>
+              <span class="shrink-0 text-right font-medium tabular-nums">{{ item.latency }}</span>
+            </span>
+            <span class="text-right font-medium tabular-nums">{{ item.loss }}</span>
           </span>
-          <span class="grid min-h-0 w-full flex-1 gap-1" :style="{ gridTemplateRows: `repeat(${panelRows.length}, minmax(0, 1fr))` }">
+          <span class="grid w-full grid-cols-2 gap-3">
             <span
-              v-for="item in panelRows" :key="`${item.id}-${metric}`"
-              :data-three-net-task="metric === 'latency' && item.id !== 'summary' ? item.id : undefined"
-              class="flex min-h-0 min-w-0 flex-col justify-center gap-[2px]"
+              v-for="metric in (['latency', 'loss'] as const)" :key="metric"
+              :data-node-ping-bars="item.id === 'summary' ? metric : `task-${item.id}-${metric}`"
+              class="grid h-1.5 w-full items-end gap-px opacity-80 group-hover/panel:opacity-100"
+              :style="{ gridTemplateColumns: `repeat(${item.stats.history.length || 20}, minmax(0, 1fr))` }"
             >
-              <span class="flex w-full items-center justify-between text-[10px] leading-none">
-                <span class="flex min-w-0 items-center gap-1 text-muted-foreground">
-                  <span class="size-1.5 shrink-0 rounded-full" :class="item.carrierDotClass" />
-                  <span class="truncate">{{ item.carrierLabel }}</span>
-                </span>
-                <span class="shrink-0 font-medium tabular-nums">{{ item[metric] }}</span>
-              </span>
-              <span :data-node-ping-bars="item.id === 'summary' ? metric : `task-${item.id}-${metric}`" class="grid h-1.5 w-full items-end gap-px opacity-80 group-hover/panel:opacity-100" :style="{ gridTemplateColumns: `repeat(${item.stats.history.length || 20}, minmax(0, 1fr))` }">
-                <DataTooltip v-for="(point, index) in item.stats.history.length ? item.stats.history : Array.from({ length: 20 }, () => ({ time: '', latency: null, loss: null }))" :key="index" :content="`${point.time ? formatDateTime(point.time, 'HH:mm:ss') : ''}\n${point[metric] === null ? t('ping.empty') : metric === 'latency' ? `${Math.round(point.latency!)} ms` : `${point.loss!.toFixed(1)}%`}`" placement="top" class="h-full w-full">
-                  <span class="block h-full w-full rounded-[1px] transition-transform duration-150 group-hover/data-tooltip:scale-y-160 group-hover/panel:opacity-60 group-hover/data-tooltip:!opacity-100" :class="point[metric] === null ? 'bg-muted-foreground/15' : metric === 'latency' ? getLatencyToneClass(point.latency!) : getLossToneClass(point.loss!)" />
-                </DataTooltip>
-              </span>
+              <DataTooltip v-for="(point, index) in item.stats.history.length ? item.stats.history : Array.from({ length: 20 }, () => ({ time: '', latency: null, loss: null }))" :key="index" :content="`${point.time ? formatDateTime(point.time, 'HH:mm:ss') : ''}\n${point[metric] === null ? t('ping.empty') : metric === 'latency' ? `${Math.round(point.latency!)} ms` : `${point.loss!.toFixed(1)}%`}`" placement="top" class="h-full w-full">
+                <span class="block h-full w-full rounded-[1px] transition-transform duration-150 group-hover/data-tooltip:scale-y-160 group-hover/panel:opacity-60 group-hover/data-tooltip:!opacity-100" :class="point[metric] === null ? 'bg-muted-foreground/15' : metric === 'latency' ? getLatencyToneClass(point.latency!) : getLossToneClass(point.loss!)" />
+              </DataTooltip>
             </span>
           </span>
-        </button>
-      </div>
+        </span>
+      </button>
     </template>
   </div>
 </template>
